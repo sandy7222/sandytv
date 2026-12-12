@@ -44,6 +44,10 @@ piso) cambia de canal**. Por eso en el reproductor hay un botón **"↕ ▲▼ y
 
 > **Nota (2026-10-26):** en el control del dueño los colores tienen dibujo de reproductor (rojo ◀◀, verde ⏸, amarillo ▶, azul ▶▶), por eso se reasignaron: rojo/azul = canal anterior/siguiente, amarillo = formato.
 
+### Entrar rápido a SandyTV (probado por el dueño, 2026-12-12)
+- En el **menú de Philips** los botones de colores **no hacen nada** (la luz del televisor parpadea: recibe la señal y la ignora). **No hay botón directo** para abrir el navegador ni la página.
+- Al volver a abrir el navegador **no recuerda la última página**: muestra su pantalla de íconos de direcciones web, y **ahí está el de SandyTV**. Camino actual: navegador → ícono de SandyTV.
+
 ## 3. Cómo se descubrió (para repetirlo con otro televisor)
 
 1. `web/p/control/` ("Aprender el control"): casillas con forma de control; **solo escucha teclas** → en el Philips
