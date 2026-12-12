@@ -570,7 +570,20 @@
   var ytCargado = false; // el reproductor nuevo ya cargó (los avisos anteriores son del canal viejo y no valen)
   var ytEsperando = null; // función que destapa, mientras se espera el aviso de YouTube
   // YouTube avisa por mensaje cuando el video está en marcha (estado 1 = reproduciendo); hay que "suscribirse" una vez que cargó el reproductor.
+  // Sin subtítulos: YouTube los prende solo según la configuración del aparato, y los carga recién cuando el video arranca.
+  // Por eso la orden de apagarlos se repite al cargar, al arrancar el video y cada vez que YouTube avisa que cargó un módulo.
+  function sinSubtitulos() {
+    var f = $('yt');
+    try {
+      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setOption', args: ['captions', 'track', {}], id: 1, channel: 'widget' }), '*');
+      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'], id: 1, channel: 'widget' }), '*');
+    } catch (x) {}
+  }
   window.addEventListener('message', function (e) {
+    if (ytCargado && e.origin && e.origin.indexOf('youtube.com') >= 0) {
+      var s = e.data; if (typeof s === 'string') { try { s = JSON.parse(s); } catch (x) { s = null; } }
+      if (s && (s.event === 'onApiChange' || (s.event === 'onStateChange' && s.info === 1))) sinSubtitulos();
+    }
     // Canal con programación: si el video falla se pasa al que sigue; si termina, también (sin esperar al reloj).
     if (progActual && ytCargado && actual && actual.prog && e.origin && e.origin.indexOf('youtube.com') >= 0) {
       var m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (x) { m = null; } }
@@ -605,8 +618,9 @@
       f.onload = function () {
         f.onload = null; ytCargado = true;
         try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (x) {}
-        // sin subtítulos: por si YouTube los activa por la configuración del aparato, se descarga el módulo
-        try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), '*'); } catch (x) {}
+        // sin subtítulos (ver sinSubtitulos): ahora y unas veces más por si YouTube no avisa cuando los carga
+        sinSubtitulos();
+        [2000, 5000, 10000].forEach(function (ms) { setTimeout(function () { if (mio === intento && ytCargado) sinSubtitulos(); }, ms); });
         // por si YouTube no avisa (o ya había empezado), se destapa igual después de un rato
         timerCortina = setTimeout(destapar, 5000);
       };

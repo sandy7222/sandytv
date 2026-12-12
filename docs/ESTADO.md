@@ -1,8 +1,38 @@
 # Estado de SandyTV
 
-**Última actualización:** 2026-10-21
+**Última actualización:** 2026-12-12
 
-## Dónde estamos
+## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
+
+**Cómo está hoy**
+- Todo lo hecho está en GitHub (`main`, último commit `66e3842`, 2026-11-08). Las notas viejas de abajo que dicen
+  "sin subir" o "sin publicar" sobre la página web quedaron desactualizadas.
+- **Página web** (la que usa el Philips): canales IPTV y vivos de YouTube, canal propio de Pesca y Caza, Canal Historia,
+  espacios auspiciados, reloj, clima, animación al cambiar de canal, logo flotante, fecha del video en la información.
+- **App Android** (Noblex): la 0.5.0 quedó compilada, sin publicar y sin probar.
+
+**Decidido con el dueño**
+- Sin subtítulos (se sacó el botón). Espera de zapping en 2 segundos: con 0,8 volvían los anuncios.
+- Los anuncios de YouTube no se pueden quitar ni tapar.
+
+**Pendiente de que el dueño pruebe y cuente**
+- Subtítulos (2026-12-12): el dueño avisó que los vivos de YouTube seguían con subtítulos. La orden de apagarlos se
+  mandaba una sola vez, antes de que YouTube los cargara. Ahora se repite al arrancar el video, cuando YouTube avisa
+  que cargó un módulo y a los 2, 5 y 10 segundos. Falta subirlo y que el dueño confirme en el Philips.
+- Canal Historia y la animación de transición en el Philips.
+- Si siguen saliendo dos anuncios por cambio de canal, y si pasa al cambiar rápido o después de quedarse un rato.
+- Prueba de pluto.tv en el Philips: probó que CH+/CH− funcionan; falta saber si se abrió como app instalada o en el
+  navegador (en nuestra página esas teclas no llegan; detalle en `CONTROL_PHILIPS.md`).
+
+**Ideas abiertas**
+- Publicar como app en Titan OS para tener CH+/CH−: hay un correo redactado para `bd@titanos.tv` (no se sabe si se envió).
+- Mirar cómo resuelve Pluto TV las teclas, leyendo solo su código público y escribiendo lo propio. El dueño aclaró que
+  no quiere copiar ni meterse en servidores ajenos.
+
+**Cómo trabajar con el dueño:** explicar en simple y sin suponer malas intenciones; cuando muestra un ejemplo o un boceto
+se avanza mucho mejor, sobre todo en diseño.
+
+## Dónde estamos (historial)
 
 - Creada la carpeta `C:\SandyTV` con `AGENTS.md`, `CLAUDE.md`, `docs/ROADMAP.md` y este archivo.
 - **Fase 0, pasos 1 y 2 hechos (2026-10-21):** `git init` en rama `main`, `.gitignore` creado.
