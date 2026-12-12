@@ -15,6 +15,13 @@
 - Sin subtítulos (se sacó el botón). Espera de zapping en 2 segundos: con 0,8 volvían los anuncios.
 - Los anuncios de YouTube no se pueden quitar ni tapar.
 
+- **Con candado (2026-12-12):** el dueño confirmó en el Philips que ya no salen subtítulos ni publicidades de YouTube
+  al cambiar de canal, y pidió que no se desconfigure. Reglas en `AGENTS.md` ("Con candado") y marcas `CANDADO` en
+  `web/p/index.html`. Ojo: las publicidades las decide YouTube; si vuelven, no es por un cambio nuestro.
+- **Logos de los vivos de YouTube (2026-12-12, sin publicar):** TN, C5N, Crónica, TV Pública, A24 y Argentina 12 no
+  tenían logo. Se bajó la foto oficial de cada canal de su página de YouTube (160×160) a `web/logos-youtube/` y
+  `youtube.json` la nombra en `logoLocal`. Los vivos que el dueño agrega a mano en el televisor siguen con iniciales.
+
 **Pendiente de que el dueño pruebe y cuente**
 - Subtítulos (2026-12-12): el dueño avisó que los vivos de YouTube seguían con subtítulos. La orden de apagarlos se
   mandaba una sola vez, antes de que YouTube los cargara. Ahora se repite al arrancar el video, cuando YouTube avisa

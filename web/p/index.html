@@ -569,6 +569,7 @@
   }
   var ytCargado = false; // el reproductor nuevo ya cargó (los avisos anteriores son del canal viejo y no valen)
   var ytEsperando = null; // función que destapa, mientras se espera el aviso de YouTube
+  // CANDADO (ver AGENTS.md): el dueño confirmó que así cambia rápido y sin publicidades de YouTube. No cambiar sin su OK.
   // El reproductor de YouTube se arma una sola vez y después solo se le pide el video nuevo (armarlo de cero tarda mucho en el
   // televisor). ytModo dice cómo está armado: 'prog' (canal propio, sin controles) o 'vid' (video suelto); null = no hay uno reusable.
   var ytModo = null;
@@ -578,6 +579,7 @@
     try { $('yt').contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 1, channel: 'widget' }), '*'); } catch (x) {}
   }
   // YouTube avisa por mensaje cuando el video está en marcha (estado 1 = reproduciendo); hay que "suscribirse" una vez que cargó el reproductor.
+  // CANDADO (ver AGENTS.md): el dueño confirmó que así ya no salen subtítulos. No cambiar sin su OK.
   // Sin subtítulos: YouTube los prende solo según la configuración del aparato, y los carga recién cuando el video arranca.
   // Por eso la orden de apagarlos se repite al cargar, al arrancar el video y cada vez que YouTube avisa que cargó un módulo.
   function sinSubtitulos() {
@@ -650,7 +652,7 @@
       f.src = url;
     }, ESPERA_ZAPPING);
   }
-  var timerPedido = null, ESPERA_ZAPPING = 2000;
+  var timerPedido = null, ESPERA_ZAPPING = 2000; // CANDADO (ver AGENTS.md): con menos volvían los anuncios
 
   /* ---------- Canal propio con programación (Pesca y Camping): sigue el reloj de Argentina, como un canal de aire ---------- */
   var prog = null;          // programacion.json: { canal, programas: [{ v, t, c, i, d }] }, tiempos en segundos UNIX
@@ -1048,7 +1050,7 @@
     var max = 0; canales.forEach(function (x) { if (x.numero > max) max = x.numero; });
     (y.canales || []).forEach(function (v) {
       if (!v || !v.canal || !v.nombre) return;
-      canales.push({ id: v.id || ('yt.' + v.canal), numero: ++max, nombre: v.nombre, emisora: 'YouTube', categoria: v.categoria || 'argentina', logo: v.logo || '', yt: v.canal, enlaces: [{ url: 'https://www.youtube.com/channel/' + v.canal, puntaje: 0 }] });
+      canales.push({ id: v.id || ('yt.' + v.canal), numero: ++max, nombre: v.nombre, emisora: 'YouTube', categoria: v.categoria || 'argentina', logo: v.logo || '', logoLocal: v.logoLocal || '', yt: v.canal, enlaces: [{ url: 'https://www.youtube.com/channel/' + v.canal, puntaje: 0 }] });
     });
   }
   function sincronizarHora(r) {

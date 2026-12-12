@@ -29,6 +29,19 @@
 6. **Cambios de configuración en los televisores** (fuentes desconocidas, modo desarrollador) los hace el
    dueño. La IA explica los pasos.
 
+## Con candado: funciona en el Philips y no se cambia sin OK del dueño
+
+El dueño confirmó que esto anda bien (2026-12-12) y pidió que no se desconfigure. Está en `web/p/index.html`,
+marcado con `CANDADO` en el código. Antes de tocar cualquiera de estas partes, preguntarle al dueño.
+
+1. **Reproductor de YouTube que se arma una sola vez** (`mostrarYt`, `ytModo`, `ytVioCambio`, `ytOrden`): al cambiar
+   de video se pausa el viejo y se pide el nuevo con `loadVideoById`, sin rearmar el reproductor. Con esto los cambios
+   son más rápidos y el dueño dejó de ver publicidades de YouTube al cambiar de canal. No volver a poner `f.src = url`
+   en cada cambio.
+2. **Espera de zapping de 2 segundos** (`ESPERA_ZAPPING = 2000`): con 0,8 volvían los anuncios.
+3. **Sin subtítulos** (`sinSubtitulos`): la orden se repite al cargar, al arrancar el video, cuando YouTube avisa
+   `onApiChange` y a los 2, 5 y 10 segundos. Mandarla una sola vez no alcanza.
+
 ## Documento clave del Philips
 
 Cómo se maneja el televisor Philips (Titan OS) con su control remoto y qué le llega al navegador: **`docs/CONTROL_PHILIPS.md`**.
