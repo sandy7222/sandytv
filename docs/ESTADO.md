@@ -18,7 +18,13 @@
 **Pendiente de que el dueño pruebe y cuente**
 - Subtítulos (2026-12-12): el dueño avisó que los vivos de YouTube seguían con subtítulos. La orden de apagarlos se
   mandaba una sola vez, antes de que YouTube los cargara. Ahora se repite al arrancar el video, cuando YouTube avisa
-  que cargó un módulo y a los 2, 5 y 10 segundos. Falta subirlo y que el dueño confirme en el Philips.
+  que cargó un módulo y a los 2, 5 y 10 segundos. Subido (commit `1ac33c6`); falta que el dueño confirme en el Philips.
+- Cambio de canal más rápido (2026-12-12): el dueño confirmó que salen hasta 2 anuncios de YouTube por cambio y que
+  tarda mucho. Los anuncios no se tocan (reglas de YouTube; decidido). Ahora el reproductor de YouTube se arma una sola
+  vez y después solo se le pide el video nuevo (pausa + `loadVideoById`), en los canales propios y en los vivos
+  agregados como video. Los vivos por canal (`youtube.json`, TN, C5N…) siguen rearmándolo: YouTube solo los abre con la
+  dirección. Probado en el navegador de la PC (cambia de video y avisa "reproduciendo"); falta ver en el Philips si es
+  más rápido y si cambia la cantidad de anuncios.
 - Canal Historia y la animación de transición en el Philips.
 - Si siguen saliendo dos anuncios por cambio de canal, y si pasa al cambiar rápido o después de quedarse un rato.
 - Prueba de pluto.tv en el Philips: probó que CH+/CH− funcionan; falta saber si se abrió como app instalada o en el

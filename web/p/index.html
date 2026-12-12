@@ -563,21 +563,26 @@
   /* ---------- Vivos de YouTube sin destello: el nuevo carga escondido y se muestra cuando ya está andando ---------- */
   var timerCortina = null;
   function apagarYt() {
-    var f = $('yt'); f.onload = null; f.className = 'ytf'; f.src = 'about:blank';
+    var f = $('yt'); f.onload = null; f.className = 'ytf'; f.src = 'about:blank'; ytModo = null;
     clearTimeout(timerPedido); clearTimeout(timerCortina); $('cortina').className = '';
     clearTimeout(progTimer); progActual = null;
   }
   var ytCargado = false; // el reproductor nuevo ya cargó (los avisos anteriores son del canal viejo y no valen)
   var ytEsperando = null; // función que destapa, mientras se espera el aviso de YouTube
+  // El reproductor de YouTube se arma una sola vez y después solo se le pide el video nuevo (armarlo de cero tarda mucho en el
+  // televisor). ytModo dice cómo está armado: 'prog' (canal propio, sin controles) o 'vid' (video suelto); null = no hay uno reusable.
+  var ytModo = null;
+  // Al reusar el reproductor, el video viejo todavía puede avisar "reproduciendo": se espera a ver primero otro estado.
+  var ytVioCambio = true;
+  function ytOrden(func, args) {
+    try { $('yt').contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 1, channel: 'widget' }), '*'); } catch (x) {}
+  }
   // YouTube avisa por mensaje cuando el video está en marcha (estado 1 = reproduciendo); hay que "suscribirse" una vez que cargó el reproductor.
   // Sin subtítulos: YouTube los prende solo según la configuración del aparato, y los carga recién cuando el video arranca.
   // Por eso la orden de apagarlos se repite al cargar, al arrancar el video y cada vez que YouTube avisa que cargó un módulo.
   function sinSubtitulos() {
-    var f = $('yt');
-    try {
-      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setOption', args: ['captions', 'track', {}], id: 1, channel: 'widget' }), '*');
-      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'], id: 1, channel: 'widget' }), '*');
-    } catch (x) {}
+    ytOrden('setOption', ['captions', 'track', {}]);
+    ytOrden('unloadModule', ['captions']);
   }
   window.addEventListener('message', function (e) {
     if (ytCargado && e.origin && e.origin.indexOf('youtube.com') >= 0) {
@@ -595,9 +600,12 @@
     if (!d) return;
     var estado = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
     det('YouTube avisa: ' + d.event + ' estado=' + estado);
-    if (estado === 1) { var f = ytEsperando; ytEsperando = null; setTimeout(f, 500); }
+    if (estado !== undefined && estado !== 1) ytVioCambio = true;
+    if (estado === 1 && ytVioCambio) { var f = ytEsperando; ytEsperando = null; setTimeout(f, 500); }
   });
-  function mostrarYt(url, mio) {
+  // vid = { id, desde, modo }: el video que se pide. Si ya hay un reproductor armado del mismo modo, se reusa;
+  // si no (o es un vivo por canal, que YouTube solo deja abrir con la dirección), se arma uno nuevo con la url.
+  function mostrarYt(url, mio, vid) {
     var f = $('yt'), c = $('cortina');
     clearTimeout(timerCortina);
     c.className = 'tapa';           // se tapa todo ya mismo, antes de tocar el reproductor
@@ -608,15 +616,29 @@
       ytEsperando = null; clearTimeout(timerCortina); f.onload = null; f.className = 'ytf'; c.className = '';
       setTimeout(function () { if (c.className !== 'tapa') try { $('transi').pause(); } catch (x) {} }, 600);
     }
-    ytEsperando = destapar; ytCargado = false;
+    ytEsperando = destapar;
     // Zapping: el video se pide recién si te quedás ~2 segundos en el canal. Cada pedido puede traer un anuncio de YouTube,
     // y así pasar rápido por varios canales no dispara ninguno.
-    f.onload = null; f.src = 'about:blank';
     clearTimeout(timerPedido);
+    if (vid && ytCargado && ytModo === vid.modo && !f.onload) {
+      det('YouTube: se reusa el reproductor para ' + vid.id);
+      ytOrden('pauseVideo'); // el video viejo se calla ya mismo, mientras está tapado
+      ytVioCambio = false;
+      timerPedido = setTimeout(function () {
+        if (mio !== intento) return;
+        ytOrden('loadVideoById', [{ videoId: vid.id, startSeconds: vid.desde || 0 }]);
+        sinSubtitulos();
+        [2000, 5000, 10000].forEach(function (ms) { setTimeout(function () { if (mio === intento) sinSubtitulos(); }, ms); });
+        timerCortina = setTimeout(destapar, 8000); // por si YouTube no avisa, se destapa igual
+      }, ESPERA_ZAPPING);
+      return;
+    }
+    ytCargado = false; ytVioCambio = true; ytModo = null;
+    f.onload = null; f.src = 'about:blank';
     timerPedido = setTimeout(function () {
       if (mio !== intento) return;
       f.onload = function () {
-        f.onload = null; ytCargado = true;
+        f.onload = null; ytCargado = true; ytModo = vid ? vid.modo : null;
         try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (x) {}
         // sin subtítulos (ver sinSubtitulos): ahora y unas veces más por si YouTube no avisa cuando los carga
         sinSubtitulos();
@@ -667,7 +689,7 @@
     if (!a) { progActual = null; apagarYt(); avisar('La programación de este canal no está disponible ahora'); mostrarBarra(ch, 'Sin programación'); return; }
     if (a.p.a) { reproducirSpot(ch, mio, a); return; }
     progActual = a.p;
-    mostrarYt('https://www.youtube.com/embed/' + encodeURIComponent(a.p.v) + '?start=' + a.desde + '&autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_lang_pref=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio);
+    mostrarYt('https://www.youtube.com/embed/' + encodeURIComponent(a.p.v) + '?start=' + a.desde + '&autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_lang_pref=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio, { id: a.p.v, desde: a.desde, modo: 'prog' });
     mostrarBarra(ch, 'Ahora: ' + recortar(a.p.t, 70) + ' · ' + a.p.c + (a.p.f ? ' · Publicado el ' + fechaCorta(a.p.f) : '') + (a.sig ? '   —   Sigue a las ' + horaAR(a.sig.i) + ': ' + recortar(a.sig.t, 50) : ''));
     // al terminar este programa se pasa al que sigue (el reloj manda; si el video termina antes, avisa YouTube)
     progTimer = setTimeout(function () { if (mio === intento) { progSalto = a.p.i + a.p.d; reproducir(ch); } }, Math.max(1000, (a.p.i + a.p.d - ahoraSeg()) * 1000 + 500));
@@ -738,7 +760,7 @@
     $('reproductor').className = ch.prog ? 'activo esyt esprog' : (ch.yt || ch.ytVideo) ? 'activo esyt' : 'activo';
     if (ch.prog) { delete fallos[ch.id]; saltos = 0; reproducirProg(ch, mio); return; }
     if (ch.yt || ch.ytVideo) {
-      mostrarYt((ch.yt ? 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch.yt) : 'https://www.youtube.com/embed/' + encodeURIComponent(ch.ytVideo) + '?') + '&autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio);
+      mostrarYt((ch.yt ? 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch.yt) : 'https://www.youtube.com/embed/' + encodeURIComponent(ch.ytVideo) + '?') + '&autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio, ch.yt ? null : { id: ch.ytVideo, desde: 0, modo: 'vid' });
       delete fallos[ch.id]; saltos = 0; mostrarBarra(ch, 'En vivo desde YouTube'); return;
     }
     var n = 0;
