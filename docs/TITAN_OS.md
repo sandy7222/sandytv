@@ -17,3 +17,18 @@ Si puede publicar un particular, plazos, costos, derechos de contenidos, uso per
 
 ## Nuestro caso
 SandyTV es de **uso familiar y no se publica en tiendas** (AGENTS.md). El camino es Sandbox + DevView para probar en el televisor propio; el acceso está pedido (reclamo CPS-116, ver ESTADO.md).
+
+## DevView y Sandbox (documentación leída el 2026-12-12; no probado)
+
+**Acceso** (https://docs.titanos.tv/devviewinstall.md, /asking-for-support.md): requiere aprobación; se pide desde el portal y se reclama por "Report an issue → Accounts and access". Sin acceso al portal: apponboarding@titanos.tv. No informa plazos ni condiciones.
+
+**Cuando aprueben** (/devviewinstall.md):
+1. En el portal, DevView → Sandbox → botón de arriba a la derecha para agregar la app (dirección: https://sandy7222.github.io/sandytv/p/).
+2. En el televisor abrir DevView (en Philips 2020-2022 está en "Smart TV collection / App Gallery"; en los demás, en "Apps").
+3. En el portal, Device Management → "Add new device" y escribir el código del televisor.
+
+**No dice** si la app de Sandbox queda instalada, aparece en el menú de inicio o vence.
+
+**Teclas que reciben las apps** (/remote-control.md): CH+ `PageUp` 33, CH− `PageDown` 34, rojo 403, verde 404, amarillo 405, azul 406, Atrás `Backspace` (Philips 8, JVC 461). Las teclas de marca (Netflix, Ajustes, Fuente) no llegan.
+
+**A revisar cuando haya acceso:** la página de canales ya atiende 33/34, colores y Atrás. La de películas (`web/p/pelis/`) solo atiende `Escape` y el Atrás del navegador: dentro de DevView el Atrás puede no andar.
