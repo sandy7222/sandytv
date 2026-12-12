@@ -80,6 +80,14 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node armar_programacion.mjs --config canal_historia.json --salida salida_historia || true
 
+      - name: Catálogo de películas
+        if: steps.armar.outputs.publicar == 'si'
+        working-directory: cartelera
+        # Si YouTube no responde o salen muchas menos películas, se vuelve a publicar el catálogo anterior.
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node armar_pelis.mjs --salida salida_pelis || true
+
       - name: Informe del día
         if: always()
         run: |
@@ -98,6 +106,7 @@ jobs:
           if [ -f cartelera/salida/catalogo.json ]; then cp cartelera/salida/catalogo.json pagina/catalogo.json; fi
           if [ -f cartelera/salida/programacion.json ]; then cp cartelera/salida/programacion.json pagina/programacion.json; fi
           if [ -f cartelera/salida_historia/programacion.json ]; then cp cartelera/salida_historia/programacion.json pagina/programacion_historia.json; fi
+          if [ -f cartelera/salida_pelis/pelis.json ]; then cp cartelera/salida_pelis/pelis.json pagina/pelis.json; fi
           # Páginas web de SandyTV (por ahora, la prueba del navegador del Philips en /p/)
           cp -r web/. pagina/
 

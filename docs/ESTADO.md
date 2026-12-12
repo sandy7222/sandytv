@@ -22,6 +22,20 @@
   tenían logo. Se bajó la foto oficial de cada canal de su página de YouTube (160×160) a `web/logos-youtube/` y
   `youtube.json` la nombra en `logoLocal`. Los vivos que el dueño agrega a mano en el televisor siguen con iniciales.
 
+- **Películas (2026-12-12, sin publicar):** página nueva `web/p/pelis/` (botón "🎬 Películas" en el inicio). Todas las
+  películas en portadas verticales (miniatura de YouTube recortada al centro: YouTube no da afiches), filtros por
+  género y por canal, buscador, de a 42 con "Ver más". Ficha con resumen, duración, año y géneros. **Antes de cada
+  película pasan los comerciales** de `cartelera/pelis.json` → `comerciales` (hoy los dos de El Guía YA; para sumar uno:
+  mp4 en `web/p/spots/` + una línea). "Seguir viendo" recuerda el minuto en el televisor (`sandytv_pelis_vistas`).
+  Atrás cierra de a una capa (historial). Mismo candado de subtítulos que el canal. Catálogo: `armar_pelis.mjs` (paso
+  nuevo del workflow, con la clave de la API) arma `pelis.json` con 4 canales: Adrenalina Pura TV, Cinemateca
+  Películas, NetMovies y Boxoffice (solo videos de 60 a 240 min que se pueden incrustar; títulos limpios, resumen
+  sacado de "Sinopsis:" o del primer párrafo que no es propaganda, "Sin descripción" si no hay). Si sale vacío o con
+  menos de la mitad, se republica el anterior. `youtube.com/feed/storefront` **no se sumó**: es la tienda de YouTube
+  (películas pagas que no se pueden incrustar). Probado en la PC con 98 películas de muestra (comerciales → película →
+  Atrás guarda el minuto → "Seguir desde"). Sin clave, YouTube frenó las consultas desde la PC (429). Falta: ver el
+  primer catálogo real armado por GitHub y probar en el Philips (Atrás, ▲▼ y el tamaño de las portadas).
+
 **Pendiente de que el dueño pruebe y cuente**
 - Subtítulos (2026-12-12): el dueño avisó que los vivos de YouTube seguían con subtítulos. La orden de apagarlos se
   mandaba una sola vez, antes de que YouTube los cargara. Ahora se repite al arrancar el video, cuando YouTube avisa

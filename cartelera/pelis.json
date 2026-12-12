@@ -1,0 +1,17 @@
+{
+  "_ayuda": "Catálogo de películas de la página (/p/pelis/). Se arma solo cada 6 horas con las películas completas que suben estos canales de YouTube (los elige el dueño). 'comerciales' se pasan antes de cada película, en este orden; los archivos van en web/p/spots/. Para sumar una publicidad nueva: copiar el mp4 a web/p/spots/ y agregar una línea acá.",
+  "urlPublicada": "https://sandy7222.github.io/sandytv/pelis.json",
+  "minMinutos": 60,
+  "maxMinutos": 240,
+  "videosPorCanal": 600,
+  "comerciales": [
+    { "id": "el-guia", "nombre": "El Guía YA", "archivo": "spots/el-guia.mp4" },
+    { "id": "el-guia-2", "nombre": "El Guía YA", "archivo": "spots/el-guia-2.mp4" }
+  ],
+  "canales": [
+    { "nombre": "Adrenalina Pura TV", "canal": "UCzmWjMOI7_ycJ3JFAXSrM7A" },
+    { "nombre": "Cinemateca Películas", "canal": "UCPtxgfDwFQRbRtyY4xu7Iaw" },
+    { "nombre": "NetMovies", "canal": "UCLIPxE1nQC-mv3Mx3HusUoA" },
+    { "nombre": "Boxoffice", "canal": "UCCncXpJXNt0rrR_mXNBhulQ" }
+  ]
+}

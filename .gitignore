@@ -24,6 +24,8 @@ Thumbs.db
 
 # Resultado generado de la cartelera
 cartelera/salida/
+cartelera/salida_*/
+web/pelis.json
 
 # APK generados
 instalacion/*.apk
