@@ -2,6 +2,8 @@
 
 Resumen propio de https://docs.titanos.tv/publishing (leída el 2026-12-12; verificar antes de usarlo, puede cambiar).
 
+**Guía principal (elegida por el dueño):** https://docs.titanos.tv/devviewinstall — cómo probar una aplicación propia en el televisor con DevView. Los pasos están más abajo, en "DevView y Sandbox".
+
 ## Para publicar en la tienda (apps HTML5 o HbbTV)
 1. Comprobar compatibilidad con las especificaciones técnicas y de contenido (https://docs.titanos.tv/media-specifications.md, sin leer).
 2. Cuenta en https://partners.titanos.tv/.
