@@ -44,6 +44,7 @@
   .afiche img.chica { transform:scale(1.36); } /* la miniatura chica de YouTube trae franjas negras arriba y abajo */
   .afiche .letrero { position:absolute; left:0; right:0; bottom:0; padding:2.4rem 0.6rem 0.6rem; background:linear-gradient(#0000, #000e); font-weight:700; font-size:0.95rem; line-height:1.2; }
   .afiche .dur { position:absolute; top:0.5rem; right:0.5rem; background:#000b; border-radius:0.4rem; padding:0.1rem 0.4rem; font-size:0.75rem; }
+  .afiche .nueva { position:absolute; top:0.5rem; left:0.5rem; background:var(--acento); color:#001018; font-weight:800; border-radius:0.4rem; padding:0.1rem 0.45rem; font-size:0.75rem; }
   .afiche .avance { position:absolute; left:0; bottom:0; height:0.3rem; background:var(--acento); }
   #mas { display:block; margin:0 auto 3rem; font-size:1.1rem; padding:0.7rem 2rem; }
   #aviso { padding:4rem 2.4rem; color:var(--suave); font-size:1.3rem; }
@@ -112,7 +113,20 @@
   var p = new URLSearchParams(location.search);
   var URL_PELIS = p.get('datos') || (enGithub ? '../../pelis.json' : 'https://sandy7222.github.io/sandytv/pelis.json');
   var POR_TANDA = 42; // 6 filas de 7
-  var catalogo = null, lista = [], mostradas = 0, filtro = { tipo: 'todas' }, actual = null;
+  var catalogo = null, lista = [], mostradas = 0, filtro = { tipo: 'estrenos' }, actual = null;
+  // Estrenos = lo último que subió cada canal: de cada uno, lo de los últimos 30 días (hasta 10); si no subió nada
+  // en ese tiempo, sus 3 más nuevas. Es la fecha en que el canal la publicó en YouTube, no la del cine.
+  var DIA = 86400, ahora = Math.floor(Date.now() / 1000);
+  function estrenos() {
+    var porCanal = {};
+    catalogo.pelis.forEach(function (x) { (porCanal[x.c] = porCanal[x.c] || []).push(x); }); // ya vienen de la más nueva a la más vieja
+    var res = [];
+    Object.keys(porCanal).forEach(function (c) {
+      var ps = porCanal[c], recientes = ps.filter(function (x) { return x.f && ahora - x.f < 30 * DIA; }).slice(0, 10);
+      res = res.concat(recientes.length ? recientes : ps.slice(0, 3));
+    });
+    return res.sort(function (a, b) { return (b.f || 0) - (a.f || 0); });
+  }
 
   /* ---------- "Seguir viendo": en qué minuto quedó cada película (solo en este televisor) ---------- */
   var CLAVE_VISTAS = 'sandytv_pelis_vistas';
@@ -141,6 +155,7 @@
     var f = $('filtros'); f.innerHTML = '';
     var hay = Object.keys(vistas()).filter(function (v) { return catalogo.pelis.some(function (x) { return x.v === v; }); }).length;
     if (hay) f.appendChild(boton('▶ Seguir viendo (' + hay + ')', filtro.tipo === 'seguir', function () { elegir({ tipo: 'seguir' }); }));
+    f.appendChild(boton('🆕 Estrenos', filtro.tipo === 'estrenos', function () { elegir({ tipo: 'estrenos' }); }));
     f.appendChild(boton('Todas (' + catalogo.pelis.length + ')', filtro.tipo === 'todas', function () { elegir({ tipo: 'todas' }); }));
     var s = document.createElement('span'); s.className = 'sep'; f.appendChild(s);
     (catalogo.generos || []).forEach(function (g) { f.appendChild(boton(g.nombre + ' (' + g.n + ')', filtro.tipo === 'genero' && filtro.id === g.id, function () { elegir({ tipo: 'genero', id: g.id }); })); });
@@ -152,6 +167,7 @@
     var texto = sinTildes($('busca').value).trim(), v = vistas(), t;
     if (texto) { lista = catalogo.pelis.filter(function (x) { return sinTildes(x.t).indexOf(texto) >= 0; }); t = 'Resultados para "' + $('busca').value.trim() + '"'; }
     else if (filtro.tipo === 'seguir') { lista = catalogo.pelis.filter(function (x) { return v[x.v]; }).sort(function (a, b) { return v[b.v].u - v[a.v].u; }); t = 'Seguir viendo'; }
+    else if (filtro.tipo === 'estrenos') { lista = estrenos(); t = 'Estrenos: lo último que subió cada canal'; }
     else if (filtro.tipo === 'genero') { lista = catalogo.pelis.filter(function (x) { return x.g.indexOf(filtro.id) >= 0; }); t = nombreGenero(filtro.id); }
     else if (filtro.tipo === 'canal') { lista = catalogo.pelis.filter(function (x) { return x.c === filtro.id; }); t = 'Películas de ' + filtro.id; }
     else { lista = catalogo.pelis; t = 'Todas las películas, de la más nueva a la más vieja'; }
@@ -166,6 +182,7 @@
     var a = document.createElement('div'); a.className = 'afiche';
     var img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; portada(peli.v, img); a.appendChild(img);
     var d = document.createElement('span'); d.className = 'dur'; d.textContent = duracion(peli.d); a.appendChild(d);
+    if (peli.f && ahora - peli.f < 14 * DIA) { var nv = document.createElement('span'); nv.className = 'nueva'; nv.textContent = 'NUEVA'; a.appendChild(nv); }
     var l = document.createElement('div'); l.className = 'letrero'; l.textContent = peli.t; a.appendChild(l);
     if (v[peli.v]) { var av = document.createElement('div'); av.className = 'avance'; av.style.width = Math.min(100, Math.round(v[peli.v].t / peli.d * 100)) + '%'; a.appendChild(av); }
     b.appendChild(a);
@@ -202,7 +219,7 @@
     $('fMeta').textContent = [peli.a, duracion(peli.d), peli.g.filter(function (g) { return g !== 'otras'; }).map(nombreGenero).join(', ')].filter(Boolean).join('  ·  ');
     $('fSinopsis').textContent = peli.s || 'Sin descripción: el canal no publicó de qué se trata.';
     $('fSinopsis').className = peli.s ? '' : 'vacia';
-    $('fCanal').textContent = 'Película publicada en YouTube por ' + peli.c + '. Antes de empezar se pasan nuestros espacios auspiciados.';
+    $('fCanal').textContent = 'Película publicada en YouTube por ' + peli.c + (peli.f ? ' el ' + new Date(peli.f * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. Antes de empezar se pasan nuestros espacios auspiciados.';
     var bs = $('fBotones'); bs.innerHTML = '';
     var ver = boton(v ? '▶ Seguir desde ' + reloj(v.t) : '▶ Ver película', false, function () { verPelicula(v ? v.t : 0); });
     ver.id = 'fVer'; bs.appendChild(ver);

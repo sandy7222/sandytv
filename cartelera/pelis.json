@@ -3,7 +3,7 @@
   "urlPublicada": "https://sandy7222.github.io/sandytv/pelis.json",
   "minMinutos": 60,
   "maxMinutos": 240,
-  "videosPorCanal": 600,
+  "videosPorCanal": 2000,
   "comerciales": [
     { "id": "el-guia", "nombre": "El Guía YA", "archivo": "spots/el-guia.mp4" },
     { "id": "el-guia-2", "nombre": "El Guía YA", "archivo": "spots/el-guia-2.mp4" }

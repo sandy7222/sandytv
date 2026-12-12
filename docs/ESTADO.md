@@ -22,7 +22,7 @@
   tenían logo. Se bajó la foto oficial de cada canal de su página de YouTube (160×160) a `web/logos-youtube/` y
   `youtube.json` la nombra en `logoLocal`. Los vivos que el dueño agrega a mano en el televisor siguen con iniciales.
 
-- **Películas (2026-12-12, sin publicar):** página nueva `web/p/pelis/` (botón "🎬 Películas" en el inicio). Todas las
+- **Películas (2026-12-12, publicada en `e5b1b23`):** primer catálogo real armado por GitHub: **1.829 películas** (NetMovies 596, Boxoffice 535, Cinemateca 474, Adrenalina 224; 40 sin resumen). Después (sin publicar): la página **abre en "🆕 Estrenos"** (de cada canal lo subido en los últimos 30 días, hasta 10; si no subió nada, sus 3 más nuevas; es la fecha de YouTube, no la del cine), marca **NUEVA** (menos de 14 días), fecha de publicación en la ficha, tope de 3 géneros, se sacan agregados como "COMEDIA NAVIDEÑA" del título y `videosPorCanal` sube a 2000 (NetMovies llegaba al tope de 600). Detalle original: página nueva `web/p/pelis/` (botón "🎬 Películas" en el inicio). Todas las
   películas en portadas verticales (miniatura de YouTube recortada al centro: YouTube no da afiches), filtros por
   género y por canal, buscador, de a 42 con "Ver más". Ficha con resumen, duración, año y géneros. **Antes de cada
   película pasan los comerciales** de `cartelera/pelis.json` → `comerciales` (hoy los dos de El Guía YA; para sumar uno:

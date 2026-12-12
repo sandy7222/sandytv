@@ -42,7 +42,7 @@ export function generosDe(titulo, descripcion) {
     hallados.sort((a, b) => a[0] - b[0]);
     for (const [, id] of hallados) if (!res.includes(id)) res.push(id);
   }
-  return res.length ? res : ['otras'];
+  return res.length ? res.slice(0, 3) : ['otras'];
 }
 
 // Palabras de relleno que los canales ponen en el título y que no son el nombre de la película
@@ -61,8 +61,10 @@ export function limpiarTitulo(original, canal = '') {
   const a = t.match(/\(?\b(19[2-9]\d|20[0-4]\d)\b\)?/);
   if (a) { anio = Number(a[1]); t = t.replace(a[0], ' '); }
   const partes = t.split(/\s*[|•–—]\s*|\s*\/\/\s*|\s+-\s+|:\s+|\s*\[\s*|\s*\]\s*/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const utiles = partes.filter(p => {
+  const utiles = partes.filter((p, i) => {
     const n = normalizarParte(p);
+    // "COMEDIA NAVIDEÑA" después del nombre: un agregado en mayúsculas que nombra un género
+    if (i > 0 && p === p.toUpperCase() && partes[0] !== partes[0].toUpperCase() && generosDe(p, '')[0] !== 'otras') return false;
     return n.length > 0 && !(nCanal && (n === nCanal || n.includes(nCanal)));
   });
   const titulo = utiles.join(' - ').replace(/[\s,.;:\-()]+$/, '').replace(/^[\s,.;:\-()]+/, '').trim();

@@ -25,13 +25,22 @@ test('limpiarDescripcion: se queda con el resumen, sin enlaces, redes, hashtags 
 });
 
 test('generosDe: de la línea "Género/Genre", del título o de la descripción; si no, Otras', () => {
-  assert.deepEqual(generosDe('Luna | CIENCIA FICCIÓN | Película', 'Genre : Accion, Suspenso, Terror, Ciencia Ficcion'), ['ciencia-ficcion', 'accion', 'suspenso', 'terror']);
+  assert.deepEqual(generosDe('Luna | CIENCIA FICCIÓN | Película', 'Genre : Accion, Suspenso, Terror, Ciencia Ficcion'), ['ciencia-ficcion', 'accion', 'suspenso'], 'como mucho 3');
   assert.deepEqual(generosDe('Risas en familia - Comedia', ''), ['comedia']);
   assert.deepEqual(generosDe('Sin pistas', 'Una historia cualquiera.'), ['otras']);
   assert.deepEqual(generosDe('La gran pelea | Película de acción', ''), ['accion']);
   assert.deepEqual(generosDe('Drama de época', 'Género: Drama, Romance'), ['drama', 'romance']);
   // el texto suelto de la descripción no cuenta (los canales nombran todos los géneros en su propaganda)
   assert.deepEqual(generosDe('Charlie | Película Completa Doblada | Aventura', 'Películas de acción, terror y comedia en nuestro canal.'), ['aventura']);
+});
+
+test('limpiarTitulo: un agregado en mayúsculas con un género después del nombre se saca', () => {
+  assert.equal(limpiarTitulo('En Nochebuena - COMEDIA NAVIDEÑA', 'Boxoffice').titulo, 'En Nochebuena');
+  assert.equal(limpiarTitulo('ALIEN: EL REGRESO', 'Boxoffice').titulo, 'ALIEN - EL REGRESO', 'si todo está en mayúsculas no se toca el nombre');
+});
+
+test('generosDe: como mucho 3 (algunos canales ponen todos)', () => {
+  assert.deepEqual(generosDe('X', 'Genre : Comedia, Romance, Drama, Accion, Suspenso, Terror'), ['comedia', 'romance', 'drama']);
 });
 
 test('limpiarTitulo: saca el nombre del canal y el "doblada"', () => {
