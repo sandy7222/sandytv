@@ -156,3 +156,22 @@ export function armarCatalogo({ vistos, datos, minSeg = 3600, maxSeg = 4 * 3600 
   }
   return res;
 }
+
+/**
+ * Películas del banner de arriba (como en las plataformas): las más nuevas de cada canal, alternando canales
+ * (primero una de cada uno, después la segunda...), hasta `max`. Se prefieren las que tienen resumen.
+ * Cada una: { v: video, i: segundo donde arranca el adelanto mudo (cerca del 30 % de la película) }.
+ */
+export function elegirDestacadas(pelis, { porCanal = 2, max = 5 } = {}) {
+  const canales = new Map(); // en orden de aparición: el canal con la película más nueva va primero
+  for (const p of pelis) { if (!canales.has(p.c)) canales.set(p.c, []); canales.get(p.c).push(p); }
+  const filas = [...canales.values()].map(ps => { const con = ps.filter(p => p.s); return (con.length ? con : ps).slice(0, porCanal); });
+  const res = [];
+  for (let vuelta = 0; vuelta < porCanal; vuelta++) {
+    for (const fila of filas) {
+      if (res.length >= max) return res;
+      if (fila[vuelta]) res.push({ v: fila[vuelta].v, i: Math.floor(fila[vuelta].d * 0.3 / 10) * 10 });
+    }
+  }
+  return res;
+}

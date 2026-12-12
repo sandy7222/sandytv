@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { limpiarTitulo, limpiarDescripcion, generosDe, peliDesdeApi, peliDesdePagina, armarCatalogo } from '../lib/pelis.mjs';
+import { limpiarTitulo, limpiarDescripcion, generosDe, peliDesdeApi, peliDesdePagina, armarCatalogo, elegirDestacadas } from '../lib/pelis.mjs';
 
 test('limpiarTitulo: saca "película completa", géneros en mayúscula, emojis y hashtags; separa el año', () => {
   assert.deepEqual(limpiarTitulo('Luna de Meteoritos | CIENCIA FICCIÓN | Película Completa en Español'), { titulo: 'Luna de Meteoritos', anio: null });
@@ -93,4 +93,21 @@ test('armarCatalogo: solo películas largas que se pueden ver, sin repetidas, la
   const pelis = armarCatalogo({ vistos, datos, minSeg: 3600, maxSeg: 4 * 3600 });
   assert.deepEqual(pelis.map(p => p.v), ['d', 'a'], '"UNO" es la misma que "Uno" y queda la más nueva; el corto y el que no anda no entran');
   assert.deepEqual(pelis[0], { v: 'd', t: 'Dos', c: 'Canal B', d: 6000, g: ['accion', 'terror'], s: '', a: 2001, f: 500 });
+});
+
+test('elegirDestacadas: las más nuevas de cada canal, alternando canales, hasta 5, con el minuto del adelanto', () => {
+  const p = (v, c, f, s = 'Resumen.', d = 6000) => ({ v, t: v, c, d, g: ['otras'], s, f });
+  const pelis = [ // ya vienen de la más nueva a la más vieja
+    p('a1', 'A', 100), p('b1', 'B', 90), p('a2', 'A', 80), p('a3', 'A', 70),
+    p('c1', 'C', 60, ''), p('c2', 'C', 50), p('b2', 'B', 40), p('d1', 'D', 30), p('d2', 'D', 20), p('b3', 'B', 10)
+  ];
+  const r = elegirDestacadas(pelis);
+  // primera vuelta: una de cada canal (la sin resumen c1 se salta); segunda vuelta hasta completar 5
+  assert.deepEqual(r.map(x => x.v), ['a1', 'b1', 'c2', 'd1', 'a2']);
+  // el adelanto arranca cerca del 30 % de la película, redondeado a 10 segundos (6000 s → 1800 s)
+  assert.equal(r[0].i, 1800);
+  assert.deepEqual(elegirDestacadas(pelis, { max: 8, porCanal: 2 }).map(x => x.v), ['a1', 'b1', 'c2', 'd1', 'a2', 'b2', 'd2']);
+  // si un canal no tiene ninguna con resumen, igual entra su más nueva
+  assert.deepEqual(elegirDestacadas([p('x1', 'X', 5, ''), p('x2', 'X', 4, '')], { porCanal: 1 }).map(x => x.v), ['x1']);
+  assert.deepEqual(elegirDestacadas([]), []);
 });

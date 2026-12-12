@@ -35,6 +35,29 @@
   #filtros { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.8rem; }
   #filtros button { font-size:0.85rem; padding:0.35rem 0.8rem; }
   #filtros .sep { width:0.12rem; background:#334155; margin:0 0.3rem; }
+  /* Banner de estrenos (arriba, solo en "Estrenos"): rota solo, con ‹ › o con los botones rojo y azul del control */
+  #banner { position:relative; height:27rem; margin:0.4rem 2.4rem 0.4rem; border-radius:1rem; overflow:hidden; background:#000; display:none; }
+  #banner.ver { display:block; }
+  #bFondo, #bClip { position:absolute; left:0; width:100%; border:0; }
+  #bFondo { top:0; height:100%; object-fit:cover; transition:opacity .8s; }
+  #bClip { top:50%; height:54rem; transform:translateY(-50%); pointer-events:none; opacity:0; transition:opacity .8s; }
+  #banner.clip #bClip { opacity:1; } #banner.clip #bFondo { opacity:0; }
+  #banner .velo { position:absolute; inset:0; background:linear-gradient(90deg, #0A0E1Af5 0%, #0A0E1Ac0 38%, #0A0E1A00 70%), linear-gradient(#0A0E1A00 70%, #0A0E1Acc); }
+  #banner .datos { position:absolute; left:3rem; top:0; bottom:0; width:40rem; display:flex; flex-direction:column; justify-content:center; gap:0.8rem; }
+  #bEtiqueta { color:var(--acento); font-weight:800; font-size:1rem; letter-spacing:0.1rem; }
+  #bTitulo { font-size:2.6rem; font-weight:800; line-height:1.05; margin:0; }
+  #bMeta { color:#CBD5E1; font-size:1rem; }
+  #bSinopsis { font-size:1.1rem; line-height:1.4; color:#E2E8F0; max-height:4.6rem; overflow:hidden; }
+  #bBotones { display:flex; gap:0.8rem; }
+  #bBotones button { font-size:1.15rem; padding:0.6rem 1.4rem; }
+  #bVer { background:var(--acento); color:#001018; font-weight:800; }
+  .bFlecha { position:absolute; top:50%; transform:translateY(-50%); font-size:2.2rem; padding:0.6rem 0.9rem; background:#0008; z-index:2; }
+  #bAnt { left:0.6rem; } #bSig { right:0.6rem; }
+  #bPuntos { position:absolute; right:2rem; bottom:1.2rem; display:flex; gap:0.5rem; z-index:2; }
+  #bPuntos button { width:2.6rem; height:0.4rem; padding:0; border:0; border-radius:0.2rem; background:#FFFFFF55; overflow:hidden; }
+  #bPuntos button.on { background:#FFFFFF33; }
+  #bPuntos button.on i { display:block; height:100%; width:0; background:var(--acento); animation:llenar linear forwards; }
+  @keyframes llenar { to { width:100%; } }
   #titulo { margin:0.6rem 2.4rem 0; color:var(--suave); font-size:1rem; }
   #grilla { display:grid; grid-template-columns:repeat(7, 1fr); gap:1.6rem 1.2rem; padding:1rem 2.4rem 2rem; }
   .peli { background:none; border:0.2rem solid transparent; border-radius:0.8rem; padding:0; text-align:left; transition:transform .15s; }
@@ -82,6 +105,20 @@
     <button id="bCanales" type="button">📺 Volver a los canales</button>
   </div>
   <div id="filtros"></div>
+</div>
+<div id="banner">
+  <img id="bFondo" alt="">
+  <div class="velo"></div>
+  <div class="datos">
+    <div id="bEtiqueta"></div>
+    <h2 id="bTitulo"></h2>
+    <div id="bMeta"></div>
+    <div id="bSinopsis"></div>
+    <div id="bBotones"><button id="bVer" type="button">▶ Ver ahora</button><button id="bInfo" type="button">ⓘ Más información</button></div>
+  </div>
+  <button class="bFlecha" id="bAnt" type="button" aria-label="Anterior">‹</button>
+  <button class="bFlecha" id="bSig" type="button" aria-label="Siguiente">›</button>
+  <div id="bPuntos"></div>
 </div>
 <div id="titulo"></div>
 <div id="grilla"></div>
@@ -176,6 +213,7 @@
     $('grilla').innerHTML = ''; mostradas = 0; mostrarMas();
     $('aviso').style.display = lista.length ? 'none' : 'block';
     $('aviso').textContent = 'No hay películas acá.';
+    bActualizar();
   }
   function tarjeta(peli, v) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'peli';
@@ -209,6 +247,7 @@
     pintarFicha();
     $('ficha').className = 'ver';
     history.pushState({ capa: 'ficha' }, '');
+    bActualizar(); // el adelanto del banner se pausa
     setTimeout(function () { $('fVer').focus(); }, 50);
   }
   function pintarFicha() {
@@ -282,6 +321,7 @@
     tGuardar = setInterval(function () { if (mio === intento && tiempo) guardarVista(peli, tiempo); }, 15000);
   }
   window.addEventListener('message', function (e) {
+    if ($('bClip') && e.source === $('bClip').contentWindow) { bMensaje(e.data); return; } // avisos del adelanto del banner
     if (!actual || !$('yt') || !e.origin || e.origin.indexOf('youtube.com') < 0) return;
     var d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
     if (!d) return;
@@ -304,11 +344,114 @@
   $('sensor').onmousemove = verVolver; $('sala').addEventListener('mousemove', verVolver);
   $('volver').onclick = function () { history.back(); };
 
+  /* ---------- Banner de estrenos ---------- */
+  // Arriba de "Estrenos": 5 películas nuevas (una o dos por canal, las elige GitHub en pelis.json → destacadas).
+  // Cada una se muestra 14 segundos: primero la foto y a los 2 segundos un adelanto mudo de la película (desde el
+  // minuto que marca "i"). Pasa sola a la siguiente, o con ‹ ›, los puntitos, o los botones rojo y azul del control.
+  // Un solo reproductor de YouTube que cambia de video (como en el canal): pausa, espera 2 s y pide el otro.
+  var B_FOTO = 2000, B_DURA = 14000;
+  var dest = [], bIdx = 0, bActivo = false, bTimers = [], bListo = false, bPedido = null, bVid = null, bVioCambio = true, bEstado = -1;
+  function armarDestacadas() {
+    var porV = {}; catalogo.pelis.forEach(function (x) { porV[x.v] = x; });
+    dest = (catalogo.destacadas || []).map(function (d) { return porV[d.v] && { p: porV[d.v], i: d.i || 0 }; }).filter(Boolean);
+    if (!dest.length) { // catálogo viejo, sin destacadas: la más nueva de cada canal
+      var ya = {};
+      dest = estrenos().filter(function (x) { if (ya[x.c]) return false; ya[x.c] = 1; return true; }).slice(0, 5)
+        .map(function (x) { return { p: x, i: Math.floor(x.d * 0.3 / 10) * 10 }; });
+    }
+    var pu = $('bPuntos'); pu.innerHTML = '';
+    dest.forEach(function (d, k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', d.p.t); b.appendChild(document.createElement('i')); b.onclick = function () { verSlide(k); }; pu.appendChild(b); });
+  }
+  function bOrden(func, args) { var f = $('bClip'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 2, channel: 'widget' }), '*'); } catch (e) {} }
+  function bSinSubtitulos() { bOrden('setOption', ['captions', 'track', {}]); bOrden('unloadModule', ['captions']); }
+  function bLimpiar() { bTimers.forEach(clearTimeout); bTimers = []; }
+  function bLuego(fn, ms) { bTimers.push(setTimeout(fn, ms)); }
+  function pedirClip(d) {
+    bPedido = d; bVid = null; bVioCambio = false;
+    var f = $('bClip');
+    if (!f) {
+      f = document.createElement('iframe'); f.id = 'bClip'; f.tabIndex = -1; f.allow = 'autoplay; encrypted-media';
+      f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(d.p.v) + '?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&start=' + d.i +
+        '&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
+      var primero = d.p.v;
+      f.onload = function () {
+        bListo = true;
+        try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 2, channel: 'widget' }), '*'); } catch (e) {}
+        bOrden('mute'); bSinSubtitulos();
+        if (!bActivo) bOrden('pauseVideo');
+        else if (bPedido && bPedido.p.v !== primero) bOrden('loadVideoById', [{ videoId: bPedido.p.v, startSeconds: bPedido.i }]);
+      };
+      $('banner').insertBefore(f, $('bFondo').nextSibling); // el src va antes de agregarlo: no suma un paso al historial
+    } else if (bListo) {
+      bOrden('loadVideoById', [{ videoId: d.p.v, startSeconds: d.i }]); bOrden('mute'); bSinSubtitulos();
+    }
+    [2000, 5000].forEach(function (ms) { bLuego(bSinSubtitulos, ms); });
+  }
+  function bMensaje(datos) {
+    var d = datos; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (!d) return;
+    if (d.event === 'onApiChange') bSinSubtitulos();
+    if (d.info && d.info.videoData && d.info.videoData.video_id) bVid = d.info.videoData.video_id;
+    var est = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
+    if (typeof est !== 'number') return;
+    bEstado = est;
+    if (est !== 1) bVioCambio = true;
+    // se muestra el adelanto recién cuando arrancó el video pedido (no el anterior que todavía avisa)
+    if (est === 1 && bActivo && bPedido && (bVid ? bVid === bPedido.p.v : bVioCambio)) { bSinSubtitulos(); $('banner').classList.add('clip'); }
+  }
+  function verSlide(k) {
+    if (!dest.length) return;
+    bIdx = (k + dest.length) % dest.length;
+    var d = dest[bIdx], peli = d.p;
+    bLimpiar();
+    $('banner').classList.remove('clip');
+    bOrden('pauseVideo');
+    var fo = $('bFondo');
+    fo.onerror = function () { fo.onerror = null; fo.src = 'https://i.ytimg.com/vi/' + peli.v + '/hq720.jpg'; };
+    fo.src = 'https://i.ytimg.com/vi/' + peli.v + '/maxresdefault.jpg';
+    $('bEtiqueta').textContent = '🆕 ESTRENO · ' + peli.c.toUpperCase();
+    $('bTitulo').textContent = peli.t;
+    $('bMeta').textContent = [peli.a, duracion(peli.d), peli.g.filter(function (g) { return g !== 'otras'; }).map(nombreGenero).join(', ')].filter(Boolean).join('  ·  ');
+    $('bSinopsis').textContent = peli.s || '';
+    [].slice.call($('bPuntos').children).forEach(function (b, n) {
+      var i = b.firstChild; b.className = n === bIdx ? 'on' : '';
+      i.style.animation = 'none'; void i.offsetWidth; i.style.animation = n === bIdx ? 'llenar ' + B_DURA / 1000 + 's linear forwards' : '';
+    });
+    if (!bActivo) return;
+    bLuego(function () { pedirClip(d); }, B_FOTO);
+    bLuego(function () { verSlide(bIdx + 1); }, B_DURA);
+  }
+  // El banner anda solo en "Estrenos", sin búsqueda, sin nada abierto encima y mientras se ve en pantalla
+  function bActualizar() {
+    var mostrar = !!(catalogo && dest.length && filtro.tipo === 'estrenos' && !$('busca').value.trim());
+    $('banner').className = mostrar ? 'ver' + ($('banner').classList.contains('clip') ? ' clip' : '') : '';
+    var activo = mostrar && !(history.state && history.state.capa) && window.scrollY < $('banner').offsetTop + $('banner').offsetHeight * 0.6;
+    if (activo === bActivo) return;
+    bActivo = activo;
+    if (activo) verSlide(bIdx);
+    else { bLimpiar(); bOrden('pauseVideo'); $('banner').classList.remove('clip'); [].slice.call($('bPuntos').querySelectorAll('i')).forEach(function (i) { i.style.animationPlayState = 'paused'; }); }
+  }
+  function bAbrir() { abrirFicha(dest[bIdx].p); }
+  $('bAnt').onclick = function () { verSlide(bIdx - 1); };
+  $('bSig').onclick = function () { verSlide(bIdx + 1); };
+  $('bInfo').onclick = bAbrir;
+  $('bFondo').onclick = bAbrir; $('banner').querySelector('.velo').onclick = bAbrir;
+  $('bVer').onclick = function () { var peli = dest[bIdx].p, v = vistas()[peli.v]; abrirFicha(peli); verPelicula(v ? v.t : 0); };
+  var tScroll = null;
+  window.addEventListener('scroll', function () { clearTimeout(tScroll); tScroll = setTimeout(bActualizar, 200); });
+  document.addEventListener('keydown', function (e) {
+    if (!bActivo || document.activeElement === $('busca')) return;
+    var k = e.keyCode;
+    if (k === 403 || e.key === 'ArrowLeft') { e.preventDefault(); verSlide(bIdx - 1); }      // rojo (◀◀) o ← en la PC
+    else if (k === 406 || e.key === 'ArrowRight') { e.preventDefault(); verSlide(bIdx + 1); } // azul (▶▶) o → en la PC
+  });
+
   /* ---------- Arranque ---------- */
   history.replaceState(null, '');
   fetch(URL_PELIS, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('respuesta ' + r.status); return r.json(); }).then(function (c) {
     catalogo = c;
     if (!c.pelis || !c.pelis.length) throw new Error('el catálogo está vacío');
+    armarDestacadas();
     armarLista();
   }).catch(function (e) { $('aviso').textContent = 'No pude cargar las películas (' + e.message + '). Probá de nuevo en un rato.'; });
 })();

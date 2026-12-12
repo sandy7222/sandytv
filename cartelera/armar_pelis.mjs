@@ -7,7 +7,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsearSubidas } from './lib/programacion.mjs';
-import { peliDesdeApi, peliDesdePagina, armarCatalogo, GENEROS } from './lib/pelis.mjs';
+import { peliDesdeApi, peliDesdePagina, armarCatalogo, elegirDestacadas, GENEROS } from './lib/pelis.mjs';
 import { conLimite } from './lib/pool.mjs';
 
 const aca = path.dirname(fileURLToPath(import.meta.url));
@@ -98,6 +98,7 @@ await escribir({
   comerciales: config.comerciales || [],
   generos: GENEROS.filter(([id]) => porGenero[id]).map(([id, nombre]) => ({ id, nombre, n: porGenero[id] })),
   canales: config.canales.filter(c => porCanal[c.nombre]).map(c => ({ nombre: c.nombre, n: porCanal[c.nombre] })),
+  destacadas: elegirDestacadas(pelis),
   pelis
 });
 console.log('Por canal: ' + Object.entries(porCanal).map(([k, n]) => `${k} ${n}`).join(', '));
