@@ -816,6 +816,20 @@
     canales.push({ id: (datos.canal && datos.canal.id) || como.id, numero: max + 1, nombre: nombre, emisora: 'Canal propio · videos de YouTube', categoria: como.categoria, logo: como.logo, marca: como.marca, prog: true, datos: datos, enlaces: [{ url: 'https://www.youtube.com/', puntaje: 0 }] });
   }
 
+  // Vivos de YouTube: pedir "el vivo del canal" falla cuando el canal tiene varios vivos a la vez (Discovery, Nat Geo, Plim Plim)
+  // y en algunos otros. GitHub anota cada 6 horas qué video transmite cada canal (vivos.json) y se pide ese video directo.
+  // Si el video falla o terminó, se prueba el siguiente; sin ninguno, queda la forma de siempre (vivo del canal).
+  var vivosPorCanal = {}, vivosMalos = {};
+  function elegirVivo(ch, malos) {
+    var lista = ch.vivos || [];
+    for (var i = 0; i < lista.length; i++) if (!malos[lista[i]]) return lista[i];
+    return null;
+  }
+  window.addEventListener('message', function (e) {
+    if (!actual || !actual.vivoActual || !ytCargado || !e.origin || e.origin.indexOf('youtube.com') < 0) return;
+    var m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (x) { return; } }
+    if (m && (m.event === 'onError' || (m.event === 'onStateChange' && m.info === 0))) { vivosMalos[actual.vivoActual] = true; actual.vivoActual = ''; reproducir(actual); }
+  });
   function reproducir(ch, dir) {
     if (!ch) return;
     var mio = ++intento;
@@ -838,7 +852,8 @@
     $('reproductor').className = ch.prog ? 'activo esyt esprog' : (ch.yt || ch.ytVideo) ? 'activo esyt' : 'activo';
     if (ch.prog) { delete fallos[ch.id]; saltos = 0; reproducirProg(ch, mio); return; }
     if (ch.yt || ch.ytVideo) {
-      mostrarYt((ch.yt ? 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch.yt) : 'https://www.youtube.com/embed/' + encodeURIComponent(ch.ytVideo) + '?') + '&autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio, ch.yt ? null : { id: ch.ytVideo, desde: 0, modo: 'vid' });
+      var vidYt = ch.yt ? elegirVivo(ch, vivosMalos) : ch.ytVideo; ch.vivoActual = ch.yt ? (vidYt || '') : '';
+      mostrarYt((vidYt ? 'https://www.youtube.com/embed/' + encodeURIComponent(vidYt) + '?' : 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch.yt)) + '&autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio, vidYt ? { id: vidYt, desde: 0, modo: 'vid' } : null);
       delete fallos[ch.id]; saltos = 0; mostrarBarra(ch, 'En vivo desde YouTube'); return;
     }
     var n = 0;
@@ -1115,6 +1130,7 @@
     $('busNombre').value = ''; $('busUrl').value = ''; msgBus('Agregado: ' + nombre + ' (está en "Agregados" y en tu lista)');
   };
   var URL_YOUTUBE = URL_CARTELERA.replace('cartelera.json', 'youtube.json');
+  var URL_VIVOS = URL_CARTELERA.replace('cartelera.json', 'vivos.json');
   var URL_CATALOGO = URL_CARTELERA.replace('cartelera.json', 'catalogo.json');
   var URL_PROG = URL_CARTELERA.replace('cartelera.json', 'programacion.json');
   var URL_PROG_HIST = URL_CARTELERA.replace('cartelera.json', 'programacion_historia.json');
@@ -1126,7 +1142,7 @@
     var max = 0; canales.forEach(function (x) { if (x.numero > max) max = x.numero; });
     (y.canales || []).forEach(function (v) {
       if (!v || !v.canal || !v.nombre) return;
-      canales.push({ id: v.id || ('yt.' + v.canal), numero: ++max, nombre: v.nombre, emisora: 'YouTube', categoria: v.categoria || 'argentina', logo: v.logo || '', logoLocal: v.logoLocal || '', yt: v.canal, enlaces: [{ url: 'https://www.youtube.com/channel/' + v.canal, puntaje: 0 }] });
+      canales.push({ id: v.id || ('yt.' + v.canal), numero: ++max, nombre: v.nombre, emisora: 'YouTube', categoria: v.categoria || 'argentina', logo: v.logo || '', logoLocal: v.logoLocal || '', yt: v.canal, vivos: (vivosPorCanal[v.canal] || []).slice(), enlaces: [{ url: 'https://www.youtube.com/channel/' + v.canal, puntaje: 0 }] });
     });
   }
   function sincronizarHora(r) {
@@ -1143,7 +1159,7 @@
   }).then(function (c) {
     categorias = c.categorias || [];
     canales = (c.canales || []).filter(function (x) { return x.enlaces && x.enlaces.some(function (e) { return esHttps(e.url); }); });
-    return fetch(URL_YOUTUBE).then(function (r) { return r.json(); }).catch(function () { return { canales: [] }; }).then(function (y) { sumarYoutube(y); sumarPropios(); sumarAgregados(); return c; })
+    return fetch(URL_VIVOS).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (v) { vivosPorCanal = (v && v.canales) || {}; return fetch(URL_YOUTUBE); }).then(function (r) { return r.json(); }).catch(function () { return { canales: [] }; }).then(function (y) { sumarYoutube(y); sumarPropios(); sumarAgregados(); return c; })
       .then(function () { return fetch(URL_PROG).then(function (r) { return r.json(); }).catch(function () { return null; }); }).then(function (p) { sumarProg(p, { id: 'sandytv.pesca', nombre: 'Sandy Caza y Pesca TV', categoria: 'pesca', categoriaNombre: 'Pesca y Camping', logo: 'canal-pesca.webp', marca: 'canal-pesca.webp' });
         return fetch(URL_PROG_HIST).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }).then(function (h) { sumarProg(h, { id: 'sandytv.historia', nombre: 'Canal Historia', categoria: 'documentales', categoriaNombre: 'Documentales', logo: 'canal-historia.jpg', marca: '' }); return c; });
   }).then(function (c) {

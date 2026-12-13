@@ -26,6 +26,7 @@ Thumbs.db
 cartelera/salida/
 cartelera/salida_*/
 web/pelis.json
+web/vivos.json
 
 # APK generados
 instalacion/*.apk

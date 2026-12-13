@@ -88,6 +88,13 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node armar_pelis.mjs --salida salida_pelis || true
 
+      - name: Vivos de YouTube (qué video transmite cada canal)
+        if: steps.armar.outputs.publicar == 'si'
+        working-directory: cartelera
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node armar_vivos.mjs --salida salida_vivos || true
+
       - name: Informe del día
         if: always()
         run: |
@@ -107,6 +114,7 @@ jobs:
           if [ -f cartelera/salida/programacion.json ]; then cp cartelera/salida/programacion.json pagina/programacion.json; fi
           if [ -f cartelera/salida_historia/programacion.json ]; then cp cartelera/salida_historia/programacion.json pagina/programacion_historia.json; fi
           if [ -f cartelera/salida_pelis/pelis.json ]; then cp cartelera/salida_pelis/pelis.json pagina/pelis.json; fi
+          if [ -f cartelera/salida_vivos/vivos.json ]; then cp cartelera/salida_vivos/vivos.json pagina/vivos.json; fi
           # Páginas web de SandyTV (por ahora, la prueba del navegador del Philips en /p/)
           cp -r web/. pagina/
 
