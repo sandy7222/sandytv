@@ -7,6 +7,10 @@
   "minMinutos": 8,
   "maxMinutos": 180,
   "maxEdadDias": 150,
+  "horaRumble": 21,
+  "rumble": [
+    { "id": "v7hjhok", "video": "https://rumble.com/v7jpum2-el-escape-con-caza-armas-y-todo-el-aire-libre-de-argentina.html", "creador": "El Escape del Caburé", "titulo": "El Escape con caza, armas y todo el aire libre de Argentina", "dur": 3429, "fecha": "2026-12-10T12:00:00-03:00", "foto": "https://hugh.cdn.rumble.cloud/video/fwe2/66/s8/1/6/y/9/m/6y9mB.qR4e-small-EL-ESCAPE-CON-CAZA-ARMAS-Y-..jpg" }
+  ],
   "subtitulos": ["AirgunGearShow", "Alexandre Bigunas", "Black Beard Projects", "Boat Canvas University", "CATCH-fishing", "David Canterbury", "FISH Knots", " FISHING knots", "Flex Coat", "Fretthold Baits", "GERMANICVS Inc.", "GP Hunting", "Joseph Teti", "KnifeJigs", "Lure Me In Custom Painted Crankbaits", "Marling Baits", "Nick Schade", "Noble Savage Outdoors", "NW Fishing Secrets", "REDTARGET NOVA VISTA REDFISH", "Richard Air Guns", "THE HUNTER'S DREAM SAFARI"],
   "auspicios": [{ "id": "el-guia", "nombre": "El Guía YA", "archivo": "spots/el-guia.mp4", "dur": 30, "cada": 1 }, { "id": "el-guia-2", "nombre": "El Guía YA", "archivo": "spots/el-guia-2.mp4", "dur": 30, "cada": 1 }],
   "creadores": [

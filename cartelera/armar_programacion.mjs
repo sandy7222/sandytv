@@ -4,7 +4,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsearSubidas, leerDatosVideo, datosDesdeApi, construirGrilla, armarPortada } from './lib/programacion.mjs';
+import { parsearSubidas, leerDatosVideo, datosDesdeApi, construirGrilla, armarPortada, ponerFijo } from './lib/programacion.mjs';
 import { conLimite } from './lib/pool.mjs';
 
 const aca = path.dirname(fileURLToPath(import.meta.url));
@@ -98,13 +98,19 @@ if (!candidatos.length) { console.error('No quedó ningún video reproducible; n
 const { programas, historial } = construirGrilla({ anterior: (previo?.programas || []).map(p => !p.f && !p.a && vistos.get(p.v)?.fechaReal ? { ...p, f: vistos.get(p.v).publicado } : p), candidatos, ahora, horas: config.horas ?? 48, historial: previo?.historial || {}, auspicios: config.auspicios || [] });
 // Para que la caché no crezca sin fin: solo se guardan los videos que siguen en los feeds
 const videos = Object.fromEntries([...vistos.keys()].filter(id => cache[id]).map(id => [id, cache[id]]));
+// Programas que no son de YouTube (Rumble): se anotan a mano en canal_pesca.json → rumble; el más nuevo va todos los días a las horaRumble.
+const deRumble = (config.rumble || [])
+  .map(x => ({ id: 'rumble:' + x.id, r: x.id, img: x.foto, creador: x.creador, titulo: x.titulo, dur: x.dur, publicado: Math.floor(Date.parse(x.fecha) / 1000), fechaReal: true }))
+  .sort((a, b) => b.publicado - a.publicado);
+const conRumble = ponerFijo({ programas, fijo: deRumble[0], ahora, hora: config.horaRumble ?? 21 });
+
 const resultado = {
   formato: 'sandytv-programacion-1',
   generado: new Date(ahora * 1000).toISOString(),
   canal: { id: config.id, nombre: config.nombre, subtitulos: config.subtitulos || [] },
-  programas, historial, videos,
+  programas: conRumble, historial, videos,
   // Para la portada del canal (web/p/pesca/): estrenos de la semana y los videos de cada influencer
-  portada: armarPortada(candidatos, { ahora, porCreador: config.videosPorCreador ?? 15 })
+  portada: armarPortada([...deRumble, ...candidatos], { ahora, porCreador: config.videosPorCreador ?? 15 })
 };
 await mkdir(salida, { recursive: true });
 await writeFile(path.join(salida, 'programacion.json'), JSON.stringify(resultado));

@@ -147,7 +147,9 @@
   function duracion(s) { var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + (m < 10 ? '0' : '') + m + ' min' : m + ' min'; }
   function fecha(f) { return new Date(f * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); }
   function hora(s) { var d = new Date(s * 1000 - 10800000); return (d.getUTCHours() < 10 ? '0' : '') + d.getUTCHours() + ':' + (d.getUTCMinutes() < 10 ? '0' : '') + d.getUTCMinutes(); }
+  // Los programas de Rumble traen su propia foto
   function foto(v, img, grande) {
+    if (porV[v] && porV[v].img) { img.onerror = null; img.src = porV[v].img; return; }
     img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg'; };
     img.src = 'https://i.ytimg.com/vi/' + v + (grande ? '/maxresdefault.jpg' : '/mqdefault.jpg');
   }
@@ -163,7 +165,7 @@
       var vistos = {}, grupos = {};
       datos.programas.forEach(function (x) {
         if (x.a || vistos[x.v]) return; vistos[x.v] = 1;
-        (grupos[x.c] = grupos[x.c] || []).push({ v: x.v, t: x.t, d: x.d, f: x.f });
+        (grupos[x.c] = grupos[x.c] || []).push({ v: x.v, t: x.t, d: x.d, f: x.f, r: x.r, img: x.img });
       });
       creadores = Object.keys(grupos).map(function (n) { return { n: n, videos: grupos[n].sort(function (a, b) { return (b.f || 0) - (a.f || 0); }) }; });
       creadores.sort(function (a, b) { return (b.videos[0].f || 0) - (a.videos[0].f || 0); });
@@ -231,7 +233,9 @@
     $('vBarra').firstChild.style.width = Math.min(100, Math.round(desde / p.d * 100)) + '%';
     $('vPantalla').className = p.a ? 'spot' : '';
     $('vAviso').textContent = p.a ? 'Espacio auspiciado: ' + p.t.replace(/^Espacio auspiciado:\s*/, '') + (a.sig ? ' · en instantes: ' + a.sig.t : '') : '';
-    if (!p.a) {
+    if ($('vClip')) $('vClip').style.display = p.r ? 'none' : '';
+    if (p.r) { $('vFoto').src = p.img; vOrden('pauseVideo'); vActual = null; }
+    else if (!p.a) {
       foto(p.v, $('vFoto'));
       var f = $('vClip');
       if (!f) {
@@ -270,6 +274,7 @@
     $('banner').style.display = dest.length ? '' : 'none';
   }
   function pedirClip(d) {
+    if (d.x.r) return; // Rumble: queda la foto
     bPedido = d; bVid = null; bVioCambio = false;
     var f = $('bClip');
     if (!f) {
@@ -358,7 +363,7 @@
     (function siguiente() {
       if (mio !== intento) return;
       var c = coms.shift();
-      if (!c) { $('cartel').className = ''; ponerYoutube(x, mio); return; }
+      if (!c) { $('cartel').className = ''; if (x.r) ponerRumble(x.r, 0); else ponerYoutube(x, mio); return; }
       n++;
       var vid = document.createElement('video'); vid.autoplay = true; vid.playsInline = true;
       $('cartel').textContent = 'Espacio auspiciado · ' + c.nombre + (total > 1 ? '  (' + n + ' de ' + total + ')' : '');
@@ -372,6 +377,12 @@
   }
   // Sin subtítulos, como en el canal: la orden se repite al cargar, al arrancar, cuando YouTube avisa y a los 2, 5 y 10 segundos.
   function ytOrden(func, args) { var f = $('yt'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 1, channel: 'widget' }), '*'); } catch (e) {} }
+  function ponerRumble(codigo, desde) {
+    var f = document.createElement('iframe'); f.id = 'rumble'; f.title = 'Rumble';
+    f.allow = 'autoplay; encrypted-media; fullscreen'; f.setAttribute('allowfullscreen', '');
+    f.src = 'https://rumble.com/embed/' + encodeURIComponent(codigo) + '/?autoplay=2&rel=0&start=' + Math.floor(desde || 0);
+    $('sala').insertBefore(f, $('cartel'));
+  }
   var ytListo = false;
   function ponerYoutube(x, mio, desde) {
     ytListo = false;
@@ -381,7 +392,8 @@
     f.onload = function () {
       if (mio !== intento) return;
       ytListo = true;
-      if (vivoP && !vivoP.a && vivoP.v !== x.v) ytOrden('loadVideoById', [{ videoId: vivoP.v, startSeconds: Math.max(0, ahora() - vivoP.i) }]); // cambió el programa mientras cargaba
+      if (vivoP && (vivoP.a || vivoP.r)) ytOrden('pauseVideo');
+      else if (vivoP && vivoP.v !== x.v) ytOrden('loadVideoById', [{ videoId: vivoP.v, startSeconds: Math.max(0, ahora() - vivoP.i) }]); // cambió el programa mientras cargaba
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
       sinSubtitulosEn(ytOrden);
       [2000, 5000, 10000].forEach(function (ms) { setTimeout(function () { if (mio === intento) sinSubtitulosEn(ytOrden); }, ms); });
@@ -422,7 +434,7 @@
   function pasarVivo(mio, desdeInstante) {
     if (mio !== intento) return;
     clearTimeout(tVivo);
-    var s = $('sala'); [].slice.call(s.querySelectorAll('video')).forEach(function (x) { try { x.pause(); } catch (e) {} x.src = 'about:blank'; s.removeChild(x); });
+    var s = $('sala'); [].slice.call(s.querySelectorAll('video, #rumble')).forEach(function (x) { try { x.pause && x.pause(); } catch (e) {} x.src = 'about:blank'; s.removeChild(x); });
     var t = Math.max(ahora(), desdeInstante || 0), a = enGrilla(t);
     if (!a) { vivoP = null; ytOrden('pauseVideo'); cartel('La programación del canal no está disponible ahora'); return; }
     var p = a.p, desde = Math.max(0, Math.floor(t - p.i));
@@ -436,6 +448,10 @@
       s.insertBefore(vid, $('cartel'));
       try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
       cartel('Espacio auspiciado · ' + p.t.replace(/^Espacio auspiciado:\s*/, ''));
+    } else if (p.r) {
+      ytOrden('pauseVideo');
+      ponerRumble(p.r, desde);
+      cartel('🔴 EN VIVO · Sandy Caza y Pesca TV · ' + p.t + ' · ' + p.c, 7000);
     } else {
       if ($('yt') && ytListo) { ytOrden('loadVideoById', [{ videoId: p.v, startSeconds: desde }]); sinSubtitulosEn(ytOrden); }
       else if (!$('yt')) ponerYoutube(p, mio, desde);

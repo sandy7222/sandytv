@@ -102,11 +102,39 @@ export function armarPortada(candidatos, { ahora, porCreador = 15, maxEstrenos =
     if (l.length < porCreador && !l.some(y => y.id === x.id)) l.push(x);
   }
   const creadores = [...porCreador_.entries()].map(([n, l]) => ({
-    n, videos: l.map(x => ({ v: x.id, t: x.titulo, d: x.dur, ...(x.fechaReal ? { f: x.publicado } : {}) }))
+    n, videos: l.map(x => ({ v: x.id, t: x.titulo, d: x.dur, ...(x.fechaReal ? { f: x.publicado } : {}), ...(x.r ? { r: x.r, img: x.img } : {}) }))
   }));
   const primeros = [...porCreador_.values()].map(l => l[0]);
   const semana = primeros.filter(x => x.fechaReal && ahora - x.publicado <= diasEstreno * 86400);
   const estrenos = (semana.length ? semana : primeros).slice(0, maxEstrenos)
     .map(x => ({ v: x.id, i: Math.floor(x.dur * 0.3 / 10) * 10 }));
   return { creadores, estrenos };
+}
+
+/**
+ * Programa fijo de todos los días (los de Rumble, que se anotan a mano): entra en el corte entre programas más cercano
+ * a `hora` (de Argentina) y corre lo que sigue. No toca lo que está pasando; si ya está cerca de esa hora no se repite,
+ * y las ediciones anteriores que todavía no empezaron se sacan.
+ * fijo: { id, r, img, creador, titulo, dur, publicado }
+ */
+export function ponerFijo({ programas, fijo, ahora, hora = 21 }) {
+  if (!fijo || !programas.length) return programas;
+  const lista = [];
+  for (const p of programas) {
+    if (p.r && p.v !== fijo.id && p.i > ahora) continue;
+    const antes = lista[lista.length - 1];
+    lista.push(antes ? { ...p, i: antes.i + antes.d } : { ...p });
+  }
+  if (!lista.length) return lista;
+  const enUtc = ((hora + 3) % 24) * 3600; // Argentina: UTC-3
+  const DIA = 86400, TOLERANCIA = 6 * 3600;
+  for (let s = Math.ceil((ahora - enUtc) / DIA) * DIA + enUtc; ; s += DIA) {
+    const ultimo = lista[lista.length - 1], fin = ultimo.i + ultimo.d;
+    if (s > fin) return lista;
+    if (lista.some(p => p.v === fijo.id && Math.abs(p.i - s) < TOLERANCIA)) continue;
+    let k = lista.length, corte = fin;
+    lista.forEach((p, n) => { if (p.i > ahora && Math.abs(p.i - s) < Math.abs(corte - s)) { k = n; corte = p.i; } });
+    lista.splice(k, 0, { v: fijo.id, t: fijo.titulo, c: fijo.creador, i: corte, d: fijo.dur, ...(fijo.publicado ? { f: fijo.publicado } : {}), r: fijo.r, img: fijo.img });
+    for (let n = k + 1; n < lista.length; n++) lista[n] = { ...lista[n], i: lista[n].i + fijo.dur };
+  }
 }

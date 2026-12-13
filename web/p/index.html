@@ -107,6 +107,7 @@
      y se veía un destello blanco) y se destapa cuando el canal nuevo ya está andando. */
   .ytf { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; display:none; }
   .ytf.oculto { visibility:hidden; }
+  #rumble { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; } /* programas de Rumble del canal de pesca: se puede tocar su ▶ por si no arranca solo */
   #barra, #logoEsq, #numero { z-index:3; }
   #cortina { position:absolute; inset:0; background:#000; z-index:2; opacity:0; pointer-events:none; transition:opacity .4s; }
   #transi { width:100%; height:100%; object-fit:cover; display:block; }
@@ -217,7 +218,7 @@
   <div id="cab">
     <div class="logo">Sandy<b>TV</b><small>Televisión en vivo</small></div>
     <button id="bPelis" type="button" onclick="location.href='pelis/'">Películas</button>
-    <button id="bMenu" type="button">☰ Menú</button><div id="menuCab"><button id="bTamano" type="button">🔎 Tamaño: grande</button><button id="bBus" type="button">🔍 Buscar canales</button><button id="bYt" type="button">＋ Canal de YouTube</button><button id="bReloj" type="button">🕒 Reloj: sí</button><button id="bCiudad" type="button">📍 Ciudad: Buenos Aires</button><button type="button" onclick="location.href='rumble/'">🧪 Prueba Rumble</button><button id="bAyuda" type="button">❓ Ayuda</button></div>
+    <button id="bMenu" type="button">☰ Menú</button><div id="menuCab"><button id="bTamano" type="button">🔎 Tamaño: grande</button><button id="bBus" type="button">🔍 Buscar canales</button><button id="bYt" type="button">＋ Canal de YouTube</button><button id="bReloj" type="button">🕒 Reloj: sí</button><button id="bCiudad" type="button">📍 Ciudad: Buenos Aires</button><button id="bAyuda" type="button">❓ Ayuda</button></div>
   </div>
   <div id="listasBar"></div>
   <div id="cats"></div>
@@ -608,7 +609,7 @@
   }
 
   /* ---------- Reproducción ---------- */
-  function limpiar() { if (hls) { hls.destroy(); hls = null; } video.onplaying = null; video.onerror = null; video.onended = null; }
+  function limpiar() { quitarRumble(); if (hls) { hls.destroy(); hls = null; } video.onplaying = null; video.onerror = null; video.onended = null; }
   function abrirEnlace(url, alArrancar, alFallar) {
     limpiar();
     var nativo = video.canPlayType('application/vnd.apple.mpegurl') || video.canPlayType('application/x-mpegURL');
@@ -767,11 +768,27 @@
     var a = progAhora();
     if (!a) { progActual = null; apagarYt(); avisar('La programación de este canal no está disponible ahora'); mostrarBarra(ch, 'Sin programación'); return; }
     if (a.p.a) { reproducirSpot(ch, mio, a); return; }
+    if (a.p.r) { reproducirRumble(ch, mio, a); return; }
     progActual = a.p;
     mostrarYt('https://www.youtube.com/embed/' + encodeURIComponent(a.p.v) + '?start=' + a.desde + '&autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_lang_pref=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin), mio, { id: a.p.v, desde: a.desde, modo: 'prog' });
     mostrarBarra(ch, 'Ahora: ' + recortar(a.p.t, 70) + ' · ' + a.p.c + (a.p.f ? ' · Publicado el ' + fechaCorta(a.p.f) : '') + (a.sig ? '   —   Sigue a las ' + horaAR(a.sig.i) + ': ' + recortar(a.sig.t, 50) : ''));
     // al terminar este programa se pasa al que sigue (el reloj manda; si el video termina antes, avisa YouTube)
     progTimer = setTimeout(function () { if (mio === intento) { progSalto = a.p.i + a.p.d; reproducir(ch); } }, Math.max(1000, (a.p.i + a.p.d - ahoraSeg()) * 1000 + 500));
+  }
+  // Programa que no es de YouTube (Rumble, p.r): su reproductor va en un marco aparte, desde el segundo que marca la grilla.
+  var marcoRumble = null;
+  function quitarRumble() { if (marcoRumble && marcoRumble.parentNode) marcoRumble.parentNode.removeChild(marcoRumble); marcoRumble = null; }
+  function reproducirRumble(ch, mio, a) {
+    var p = a.p;
+    apagarYt(); progActual = p;
+    $('reproductor').className = 'activo esyt esprog';
+    var f = document.createElement('iframe'); f.id = 'rumble'; f.title = 'Rumble';
+    f.allow = 'autoplay; encrypted-media; fullscreen'; f.setAttribute('allowfullscreen', '');
+    f.src = 'https://rumble.com/embed/' + encodeURIComponent(p.r) + '/?autoplay=2&rel=0&start=' + a.desde; // el src va antes de agregarlo: no suma un paso al historial
+    $('cortina').parentNode.insertBefore(f, $('cortina'));
+    marcoRumble = f;
+    mostrarBarra(ch, 'Ahora: ' + recortar(p.t, 70) + ' · ' + p.c + (p.f ? ' · Publicado el ' + fechaCorta(p.f) : '') + (a.sig ? '   —   Sigue a las ' + horaAR(a.sig.i) + ': ' + recortar(a.sig.t, 50) : ''));
+    progTimer = setTimeout(function () { if (mio === intento) { progSalto = p.i + p.d; reproducir(ch); } }, Math.max(1000, (p.i + p.d - ahoraSeg()) * 1000 + 500));
   }
   // Espacio auspiciado: un video nuestro (mp4 guardado en la página), no de YouTube. Se ve en el reproductor común.
   function reproducirSpot(ch, mio, a) {
