@@ -22,6 +22,10 @@ El vivo oficial EYDd5U7fQXQ se agregó a Documentales después de Animal Planet 
 
 Se subieron b97c672, c68d5d0 y 6d8bbc2. Se suman a Infantiles Cartoon Network LA, WB Kids Latino y Plim Plim con sus logos oficiales, después de Discovery Kids. Los tres vivos coincidían con los enlaces enviados y permitían reproducción integrada. Pasaron las 84 pruebas. Pendiente de comprobar en el Philips.
 
+**Argentina (aire) del Philips — 13/12/2026**
+
+La versión pública 55ba23a incluye los ocho vivos y los logos. En el cambio local se muestran además entre América TV y Telefe al principio de Argentina (aire). Se verificó con la cartelera pública que conservan sus números actuales 1263 a 1270 y pasaron 85 pruebas. El orden de la grilla no cambia el zapping. Pendiente de publicar esta ubicación.
+
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 
 **Cómo está hoy**

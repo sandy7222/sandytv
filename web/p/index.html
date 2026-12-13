@@ -515,11 +515,14 @@
   }
   // Orden visual de la grilla. El zapping, los números y las listas conservan su orden.
   function canalesDeCategoria(lista, categoria) {
-    var grupo = lista.filter(function (ch) {
-      return ch.categoria === categoria || (categoria === 'argentina' && ch.prog && ch.categoria === 'pesca');
-    });
-    var destacados = categoria === 'documentales' ? ['sandytv.historia', 'yt.discovery', 'yt.turbo', 'yt.animalplanet', 'yt.natgeo']
+    var destacados = categoria === 'argentina'
+      ? ['AmericaTV.ar', 'yt.discovery', 'yt.turbo', 'yt.animalplanet', 'yt.discoverykids', 'yt.natgeo', 'yt.cartoon', 'yt.wbkids', 'yt.plimplim', 'Telefe.ar']
+      : categoria === 'documentales' ? ['sandytv.historia', 'yt.discovery', 'yt.turbo', 'yt.animalplanet', 'yt.natgeo']
       : categoria === 'infantiles' ? ['yt.discoverykids', 'yt.cartoon', 'yt.wbkids', 'yt.plimplim'] : [];
+    var grupo = lista.filter(function (ch) {
+      return ch.categoria === categoria || (categoria === 'argentina' &&
+        (destacados.indexOf(ch.id) >= 0 || (ch.prog && ch.categoria === 'pesca')));
+    });
     if (!destacados.length) return grupo;
     var primeros = [];
     destacados.forEach(function (id) {
