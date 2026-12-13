@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 140" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cielo" x2="0" y2="1">
+      <stop stop-color="#373480"/><stop offset=".35" stop-color="#a65daa"/><stop offset=".68" stop-color="#ff957d"/><stop offset="1" stop-color="#ffc485"/>
+    </linearGradient>
+    <linearGradient id="agua" x2="0" y2="1">
+      <stop stop-color="#ec86a1"/><stop offset="1" stop-color="#413984"/>
+    </linearGradient>
+    <linearGradient id="sombra">
+      <stop stop-color="#101632"/><stop offset=".23" stop-color="#141935"/><stop offset=".56" stop-color="#161737" stop-opacity=".05"/><stop offset=".72" stop-color="#171834" stop-opacity=".35"/><stop offset="1" stop-color="#10162f" stop-opacity=".93"/>
+    </linearGradient>
+    <path id="pino" d="M0 0l-4 13 2-1-5 11 3-1-6 12h20L4 22l3 1-5-11 2 1z"/>
+  </defs>
+  <path fill="url(#cielo)" d="M0 0h1100v140H0z"/>
+  <circle cx="615" cy="70" r="37" fill="#fff2bc"/>
+  <path fill="#ffc29c" opacity=".55" d="M390 50l120-3 44 3zm222 7 95-3 60 3zm-98 10 60-2 41 2z"/>
+  <path fill="#98568e" d="M0 90L375 33l87 40 45-17 77 32 49-6 69-36 56 17 66-26 276 54v49H0z"/>
+  <path fill="#544176" d="M0 0h330l97 56 54 11 97 32h70l96-40 63 7 100-50h193v124H0z"/>
+  <path fill="url(#agua)" d="M0 96h1100v44H0z"/>
+  <path stroke="#ffd29e" stroke-width="2" d="M577 98h74m-60 4h49m-73 4h58m-22 4h62m-80 4h50m-70 6h61m-17 5h43m-62 7h38"/>
+  <path fill="#24264f" d="M0 0h304l134 77 52 11 68 17-172 20H0zm1100 5L847 38l-85 44-96 24 203 18h231z"/>
+  <g fill="#111a36">
+    <path d="M0 45l400 43 70 30 112 22H0zm1100-42L850 73l-95 44-115 23h460z"/>
+    <use href="#pino" transform="translate(750 113) scale(0.29411764705882354)"/>
+    <use href="#pino" transform="translate(475 93.55000000000001) scale(0.8205882352941176)"/>
+    <use href="#pino" transform="translate(760 101.10000000000001) scale(0.5529411764705883)"/>
+    <use href="#pino" transform="translate(465 81.64999999999999) scale(1.0794117647058825)"/>
+    <use href="#pino" transform="translate(770 89.19999999999999) scale(0.8117647058823529)"/>
+    <use href="#pino" transform="translate(455 96.75) scale(0.5441176470588235)"/>
+    <use href="#pino" transform="translate(780 77.30000000000001) scale(1.0705882352941176)"/>
+    <use href="#pino" transform="translate(445 84.85000000000001) scale(0.8029411764705883)"/>
+    <use href="#pino" transform="translate(790 92.39999999999999) scale(0.5352941176470588)"/>
+    <use href="#pino" transform="translate(435 72.94999999999999) scale(1.061764705882353)"/>
+    <use href="#pino" transform="translate(800 80.5) scale(0.7941176470588235)"/>
+    <use href="#pino" transform="translate(425 61.050000000000004) scale(1.3205882352941176)"/>
+    <use href="#pino" transform="translate(810 68.60000000000001) scale(1.052941176470588)"/>
+    <use href="#pino" transform="translate(415 76.14999999999999) scale(0.7852941176470588)"/>
+    <use href="#pino" transform="translate(820 56.699999999999996) scale(1.311764705882353)"/>
+    <use href="#pino" transform="translate(405 64.25) scale(1.0441176470588236)"/>
+    <use href="#pino" transform="translate(830 71.80000000000001) scale(0.776470588235294)"/>
+    <use href="#pino" transform="translate(395 52.35000000000001) scale(1.302941176470588)"/>
+    <use href="#pino" transform="translate(840 59.89999999999999) scale(1.035294117647059)"/>
+    <use href="#pino" transform="translate(385 40.45) scale(1.5617647058823527)"/>
+    <use href="#pino" transform="translate(850 48) scale(1.2941176470588236)"/>
+    <use href="#pino" transform="translate(375 55.550000000000004) scale(1.026470588235294)"/>
+    <use href="#pino" transform="translate(860 36.10000000000001) scale(1.552941176470588)"/>
+    <use href="#pino" transform="translate(365 43.64999999999999) scale(1.285294117647059)"/>
+    <use href="#pino" transform="translate(870 51.2) scale(1.0176470588235293)"/>
+    <use href="#pino" transform="translate(355 31.75) scale(1.5441176470588236)"/>
+    <use href="#pino" transform="translate(880 39.300000000000004) scale(1.276470588235294)"/>
+    <use href="#pino" transform="translate(345 46.85000000000001) scale(1.0088235294117647)"/>
+    <use href="#pino" transform="translate(890 27.39999999999999) scale(1.535294117647059)"/>
+    <use href="#pino" transform="translate(335 34.95) scale(1.2676470588235293)"/>
+    <use href="#pino" transform="translate(900 15.5) scale(1.7941176470588236)"/>
+    <use href="#pino" transform="translate(325 23.050000000000004) scale(1.526470588235294)"/>
+    <use href="#pino" transform="translate(910 30.60000000000001) scale(1.2588235294117647)"/>
+    <use href="#pino" transform="translate(315 11.149999999999991) scale(1.785294117647059)"/>
+    <use href="#pino" transform="translate(920 18.700000000000003) scale(1.5176470588235293)"/>
+    <use href="#pino" transform="translate(305 26.25) scale(1.25)"/>
+    <use href="#pino" transform="translate(930 6.800000000000004) scale(1.776470588235294)"/>
+    <use href="#pino" transform="translate(295 14.350000000000009) scale(1.5088235294117647)"/>
+    <use href="#pino" transform="translate(940 -5.099999999999994) scale(2.0352941176470587)"/>
+    <use href="#pino" transform="translate(285 2.4499999999999957) scale(1.7676470588235293)"/>
+    <use href="#pino" transform="translate(950 10) scale(1.5)"/>
+    <use href="#pino" transform="translate(275 -9.450000000000003) scale(2.0264705882352945)"/>
+    <use href="#pino" transform="translate(960 -1.8999999999999915) scale(1.7588235294117647)"/>
+    <use href="#pino" transform="translate(265 5.649999999999999) scale(1.491176470588235)"/>
+    <use href="#pino" transform="translate(970 -13.799999999999997) scale(2.0176470588235293)"/>
+    <use href="#pino" transform="translate(255 -6.25) scale(1.75)"/>
+    <use href="#pino" transform="translate(980 -25.700000000000003) scale(2.2764705882352945)"/>
+    <use href="#pino" transform="translate(245 -18.14999999999999) scale(2.0088235294117647)"/>
+    <use href="#pino" transform="translate(990 -10.600000000000001) scale(1.741176470588235)"/>
+    <use href="#pino" transform="translate(235 -30.049999999999997) scale(2.2676470588235293)"/>
+    <use href="#pino" transform="translate(1000 -22.5) scale(2)"/>
+    <use href="#pino" transform="translate(225 -14.949999999999996) scale(1.7323529411764707)"/>
+    <use href="#pino" transform="translate(1010 -34.39999999999999) scale(2.2588235294117647)"/>
+    <use href="#pino" transform="translate(215 -26.849999999999994) scale(1.9911764705882349)"/>
+    <use href="#pino" transform="translate(1020 -19.300000000000004) scale(1.723529411764706)"/>
+  </g>
+  <path fill="none" stroke="#432854" stroke-width="2" d="M507 25q6 0 9 5 2-5 9-6m13 13q4 0 6 4 1-4 7-5m-65 5q4 0 6 4 1-4 7-5"/>
+  <path fill="url(#sombra)" d="M0 0h1100v140H0z"/>
+</svg>

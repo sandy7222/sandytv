@@ -1,6 +1,10 @@
 # Estado de SandyTV
 
-**Última actualización:** 2026-12-12
+**Última actualización:** 2026-12-13
+
+**Portada web del Philips (13/12/2026, publicación por GitHub Pages)**
+
+Se renovó la pantalla de canales en web/p/index.html con atardecer.svg, menú en dos columnas y estados de foco y pulsación. Se mantuvieron los controles y el código del reproductor. Pasaron las 82 pruebas de cartelera. Se revisó en Chrome con seis canales de muestra del archivo local de YouTube y los tamaños normal, grande y enorme. Falta verificar en el Philips con el puntero y la lista completa.
 
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 

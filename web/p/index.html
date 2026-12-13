@@ -147,14 +147,76 @@
   /* Leyenda de la última tecla: solo para diagnosticar. Oculta, salvo que se abra la página con ?diag */
   #tecla { display:none; position:fixed; right:12px; bottom:8px; font-size:12px; color:#fff9; background:#0008; padding:2px 8px; border-radius:6px; z-index:5; }
   body.diag #tecla { display:block; }
+
+  /* Portada. Mantener los 12 px entre filas y 14 px arriba que mide dibujarLista. */
+  #inicio { left:3%; padding:16px 12px 12px; }
+  #inicio .fila .canal:focus { border-color:#87fff2; }
+  #cab { flex:none; min-height:108px; border-radius:20px; padding:14px 26px;
+    background:#161937 url(atardecer.svg) center/100% 100% no-repeat;
+    box-shadow:inset 0 0 0 1px #ffffff20; gap:12px; }
+  #cab .logo { font-size:42px; line-height:1.15; letter-spacing:-2px; margin-right:auto; }
+  #cab .logo b { color:#0b1830; background:#66f4df; font-size:.82em; letter-spacing:-1px; }
+  #cab .logo small { display:block; font-size:14px; letter-spacing:2px; font-weight:650; margin-top:7px; text-transform:uppercase; }
+  #cab .logo small:before { content:''; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:#62ffcd; box-shadow:0 0 12px #51ffc8; }
+  #inicio button { border:2px solid transparent; transition:background-color .16s, border-color .16s, transform .16s, box-shadow .16s; }
+  #bMenu,#bPelis { font-size:18px; font-weight:650; padding:10px 18px; border-radius:24px; }
+  #inicio #bMenu { background:#10172ee6; border-color:#ffffff55; }
+  #inicio #bPelis { background:#f5f7ff; color:#14192c; }
+  #bPelis:before { content:'▶'; margin-right:9px; font-size:.85em; }
+  #menuCab { top:calc(100% + 6px); width:540px; padding:14px; border-radius:18px; background:#10182b; box-shadow:0 18px 40px #0009; max-height:58vh; overflow:auto; }
+  #menuCab.ver { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #menuCab button { text-align:left; background:#202d46; padding:13px 10px; font-size:16px; overflow-wrap:anywhere; }
+  #listasBar,#cats { gap:7px; flex:none; max-height:17%; overflow:auto; padding:4px; margin:6px -4px 0; }
+  #cats:empty { display:none; }
+  #listasBar input:first-of-type { margin-left:auto; }
+  #listasBar input { background:#101829; border:1px solid #34405b; font-size:14px; padding:8px 12px; }
+  #listasBar input::placeholder { color:#afbdd3; }
+  #listasBar button,#cats button { font-weight:600; border-radius:20px; padding:6px 13px; color:#d0daed; }
+  #listasBar button { background:transparent; }
+  #listasBar button.on { background:#193342; color:#78ffea; }
+  #cats button.on { background:#66f4df; color:#071729; }
+  #lista { padding:14px 36px 0; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); min-height:0; }
+  .fila { min-width:0; background:linear-gradient(110deg,#1c2942,#141d30); border-radius:15px; box-shadow:inset 0 0 0 1px #ffffff14; gap:0; }
+  .fila button { background:transparent; }
+  .fila .canal { padding:9px 10px; gap:11px; border-radius:15px; }
+  .fila .canal img,.fila .canal .sinlogo { width:72px; height:54px; border-radius:10px; padding:4px; }
+  .fila .canal .sinlogo { color:#8afbec; font-size:22px; }
+  .fila .canal span { font-size:19px; }
+  .fila .canal small { font-size:15px; color:#a9bad5; margin-top:3px; }
+  .fila .acciones { border-left:1px solid #ffffff12; gap:0; }
+  .fila .acciones button { width:43px; padding:0; color:#ffdc82; }
+  .fila .acciones .tacho { color:#afbed5; font-size:17px; }
+  #nav { flex:none; height:40px; }
+  #nav span { color:#becde4; font-size:15px; }
+  #nav button.flecha { top:51%; height:20%; opacity:.9; color:#79efdf; background:#151e32; }
+  #inicio button:hover,#inicio button:focus,#inicio #bMenu:hover,#inicio #bMenu:focus,#inicio #bPelis:hover,#inicio #bPelis:focus {
+    outline:none; border-color:#87fff2; box-shadow:0 0 0 2px #0c1428,0 0 0 4px #68eedc; transform:translateY(-1px); }
+  #inicio .fila button:hover,#inicio .fila button:focus { background:#274363; }
+  #inicio button:active { transform:scale(.96) !important; }
+  body:not(.jugando) #reloj,body:not(.jugando) #clima { bottom:2%; background:transparent; font-size:2vw; padding:0; }
+  @media (max-width:900px), (max-height:560px) {
+    #cab { min-height:84px; padding:10px 16px; }
+    #cab .logo { font-size:32px; }
+
+  }
+  @media (max-width:620px) {
+    #cab { flex-wrap:wrap; gap:6px; }
+    #cab .logo { width:100%; }
+    #bMenu,#bPelis { font-size:15px; padding:6px 10px; }
+    #menuCab.ver { grid-template-columns:1fr; max-width:100%; }
+    #lista { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #inicio button { transition:none; transform:none !important; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
 <body>
 <div id="inicio">
   <div id="cab">
-    <div class="logo">Sandy<b>TV</b></div>
-    <button id="bPelis" type="button" onclick="location.href='pelis/'">🎬 Películas</button>
+    <div class="logo">Sandy<b>TV</b><small>Televisión en vivo</small></div>
+    <button id="bPelis" type="button" onclick="location.href='pelis/'">Películas</button>
     <button id="bMenu" type="button">☰ Menú</button><div id="menuCab"><button id="bTamano" type="button">🔎 Tamaño: grande</button><button id="bBus" type="button">🔍 Buscar canales</button><button id="bYt" type="button">＋ Canal de YouTube</button><button id="bReloj" type="button">🕒 Reloj: sí</button><button id="bCiudad" type="button">📍 Ciudad: Buenos Aires</button><button id="bAyuda" type="button">❓ Ayuda</button></div>
   </div>
   <div id="listasBar"></div>

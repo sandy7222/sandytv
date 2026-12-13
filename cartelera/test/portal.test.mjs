@@ -22,3 +22,11 @@ test('el programa no busca ningún elemento que no exista', () => {
 test('los botones ya enseñados al control siguen andando', () => {
   assert.match(html, /leer\('sandytv_control'\)/);
 });
+
+test('la portada permite ver el foco y desactivar el movimiento sin ocultar los canales', () => {
+  const css = html.split('</style>')[0];
+  assert.ok(css.includes('#inicio button:focus'));
+  assert.ok(css.includes('prefers-reduced-motion: reduce'));
+  assert.ok(css.includes('#menuCab.ver') && css.includes('grid-template-columns'));
+  assert.ok(html.includes('id="lista"') && html.includes('id="bPelis"'));
+});
