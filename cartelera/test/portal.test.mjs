@@ -67,7 +67,7 @@ test('Historia tiene logo y los documentales destacados quedan primero sin cambi
   assert.equal(JSON.stringify(canales), antes);
 });
 
-test('Argentina muestra los ocho vivos entre América y Telefe sin duplicarlos ni cambiar números', async () => {
+test('Argentina muestra LN+ y los ocho vivos entre América y Telefe sin duplicarlos ni cambiar números', async () => {
   const { runInNewContext } = await import('node:vm');
   const yt = JSON.parse(readFileSync(new URL('../../web/youtube.json', import.meta.url))).canales;
   const aire = ['Telefe.ar','AmericaTV.ar'].map(id => ({id, categoria:'argentina'}));
@@ -75,8 +75,8 @@ test('Argentina muestra los ocho vivos entre América y Telefe sin duplicarlos n
   const codigo = html.match(/function canalesDeCategoria[\s\S]*?\n  }/)[0];
   const grupo = runInNewContext(codigo + "\ncanalesDeCategoria(canales, 'argentina')", { canales });
   const ids = Array.from(grupo, c => c.id);
-  assert.deepEqual(ids.slice(0,10), ['AmericaTV.ar','yt.discovery','yt.turbo','yt.animalplanet','yt.discoverykids','yt.natgeo','yt.cartoon','yt.wbkids','yt.plimplim','Telefe.ar']);
+  assert.deepEqual(ids.slice(0,11), ['AmericaTV.ar','yt.lnmas','yt.discovery','yt.turbo','yt.animalplanet','yt.discoverykids','yt.natgeo','yt.cartoon','yt.wbkids','yt.plimplim','Telefe.ar']);
   assert.equal(new Set(ids).size, canales.length);
   assert.equal(ids.length, canales.length);
-  assert.equal(grupo[1].numero, 9);
+  assert.equal(grupo[2].numero, 9);
 });

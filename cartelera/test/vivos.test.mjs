@@ -56,3 +56,13 @@ test('el workflow arma vivos.json y lo publica', () => {
   assert.match(wf, /node armar_vivos\.mjs/);
   assert.match(wf, /pagina\/vivos\.json/);
 });
+
+test('LN+ está entre los vivos, con su logo guardado en la página', () => {
+  const { canales } = JSON.parse(readFileSync(new URL('../../web/youtube.json', import.meta.url), 'utf8'));
+  const ln = canales.find(c => c.id === 'yt.lnmas');
+  assert.ok(ln, 'falta LN+');
+  assert.equal(ln.canal, 'UCba3hpU7EFBSk817y9qZkiA');
+  assert.equal(ln.categoria, 'argentina');
+  assert.ok(readFileSync(new URL('../../web/' + ln.logoLocal, import.meta.url)).length);
+  assert.equal(canales.at(-1).id, 'yt.lnmas'); // al final, para no correr los números de los demás
+});
