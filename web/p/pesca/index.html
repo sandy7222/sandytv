@@ -102,6 +102,7 @@
   <span class="esp"></span>
   <button id="bVivoCab" type="button">🔴 Ver el canal en vivo</button>
   <button id="bCanales" type="button">📺 Todos los canales</button>
+  <button id="bSalir" type="button">← SandyTV</button>
 </div>
 <div id="arriba">
   <div id="banner">
@@ -155,7 +156,12 @@
   }
   $('bVivoCab').onclick = function () { verVivo(); }; $('vVer').onclick = verVivo; $('vPantalla').onclick = verVivo;
   $('vPantalla').onkeydown = function (e) { if (e.key === 'Enter') verVivo(); };
-  $('bCanales').onclick = function () { location.href = '../'; };
+  // "Todos los canales" = todo el contenido de todos los canales de los influencers (no la lista de SandyTV)
+  $('bCanales').onclick = function () {
+    [].slice.call(document.querySelectorAll('#influencers .creador:not(.abierto) .todos')).forEach(function (b) { b.click(); });
+    window.scrollTo(0, $('influencers').offsetTop - $('cab').offsetHeight);
+  };
+  $('bSalir').onclick = function () { location.href = '../'; };
 
   /* ---------- Datos: la portada que arma GitHub; si todavía no está, se arma con los videos de la grilla ---------- */
   function prepararDatos() {

@@ -70,3 +70,10 @@ test('desde el canal de pesca hay un botón a la portada y la portada puede abri
   assert.match(html, /location\.href = 'pesca\/'/);
   assert.match(html, /#ver=/);
 });
+
+test('el logo de la esquina usa la copia guardada, y "Todos los canales" de la portada muestra los de los influencers', () => {
+  assert.match(leer('web/p/index.html'), /ch\.logoLocal \|\| ch\.logo \|\| ''/);
+  const html = leer('web/p/pesca/index.html');
+  assert.match(html, /\.creador:not\(\.abierto\) \.todos/);
+  assert.match(html, /id="bSalir"/);
+});
