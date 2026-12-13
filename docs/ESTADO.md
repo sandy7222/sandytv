@@ -6,6 +6,10 @@
 
 Se renovó la pantalla de canales en web/p/index.html con atardecer.svg, menú en dos columnas y estados de foco y pulsación. Se mantuvieron los controles y el código del reproductor. Pasaron las 82 pruebas de cartelera. Se revisó en Chrome con seis canales de muestra del archivo local de YouTube y los tamaños normal, grande y enorme. Falta verificar en el Philips con el puntero y la lista completa.
 
+**Cuatro vivos de YouTube (13/12/2026, preparados localmente)**
+
+Se agregaron Discovery Channel, Discovery Turbo y Animal Planet en Documentales y Discovery Kids en Infantiles, con sus logos oficiales. Al verificar, las páginas /live coincidían con NMwFW4N1Irg, m-Gf57sW1-8, DzUXLFSjdlY y skZfXJgCmHI respectivamente. YouTube informaba emisión activa y permiso para incrustar. La programación puede cambiar. Pasaron 83 pruebas y se comprobó la incorporación con sumarYoutube y la cartelera pública. Falta probar la reproducción en el Philips.
+
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 
 **Cómo está hoy**
