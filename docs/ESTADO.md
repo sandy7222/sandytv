@@ -14,6 +14,10 @@ Se agregaron Discovery Channel, Discovery Turbo y Animal Planet en Documentales 
 
 Canal Historia pasa de su pestaña propia al inicio de Documentales con el logo de History Latinoamérica en la grilla. Le siguen Discovery Channel, Discovery Turbo y Animal Planet. Discovery Kids encabeza Infantiles. El orden visual conserva los números, el zapping y las listas. Pasaron 84 pruebas. Vista previa en Chrome con la cartelera pública y los cambios locales, pendiente de publicación y prueba en el Philips.
 
+**Nat Geo en Español (13/12/2026, local)**
+
+El vivo oficial EYDd5U7fQXQ se agregó a Documentales después de Animal Planet con su logo. Al verificar, YouTube permitía incrustarlo y ofrecía 1080p. La calidad sigue siendo automática. Pasaron las 84 pruebas. Pendiente de publicación y prueba en el Philips.
+
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 
 **Cómo está hoy**
