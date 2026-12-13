@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandyTV · Prueba Rumble</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#0A0E1A; color:#F1F5F9; font-family:sans-serif; overflow:hidden; }
+  #barra { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 14px; height:70px; box-sizing:border-box; }
+  button, a.boton { font:bold 22px sans-serif; padding:10px 18px; border:2px solid #22D3EE; border-radius:12px; background:#141B2D; color:#F1F5F9; text-decoration:none; cursor:pointer; }
+  #pantalla { position:absolute; left:0; right:0; top:70px; bottom:0; }
+  #pantalla iframe { width:100%; height:100%; border:0; background:#000; }
+  #inicio { max-width:900px; margin:6vh auto; padding:0 20px; font-size:26px; line-height:1.5; text-align:center; }
+</style>
+</head>
+<body>
+<div id="barra">
+  <a class="boton" href="../">← Volver a SandyTV</a>
+  <button id="bMedio" type="button">Arrancar en el minuto 15</button>
+  <button id="bCero" type="button">Desde el principio</button>
+</div>
+<div id="pantalla">
+  <div id="inicio">
+    <p>Tocá <b>"Arrancar en el minuto 15"</b> y mirá tres cosas:</p>
+    <p>1. ¿Arranca solo, o hay que tocar ▶?<br>2. ¿Sale con sonido?<br>3. ¿Aparece publicidad?</p>
+  </div>
+</div>
+<script>
+(function () {
+  // Programa del 10/12/2026 de "El Escape del Caburé" (57 min), con el reproductor oficial de Rumble.
+  var MEDIO = 'https://rumble.com/embed/v7hjhok/?autoplay=2&start=900&rel=0';
+  var CERO = 'https://rumble.com/embed/v7hjhok/?autoplay=2&rel=0';
+  function ver(direccion) {
+    // Se crea un reproductor nuevo cada vez: así "Atrás" sigue volviendo a SandyTV
+    var f = document.createElement('iframe');
+    f.allow = 'autoplay; fullscreen';
+    f.src = direccion;
+    var p = document.getElementById('pantalla');
+    p.textContent = '';
+    p.appendChild(f);
+  }
+  document.getElementById('bMedio').onclick = function () { ver(MEDIO); };
+  document.getElementById('bCero').onclick = function () { ver(CERO); };
+})();
+</script>
+</body>
+</html>
