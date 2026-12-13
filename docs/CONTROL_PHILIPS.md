@@ -62,6 +62,6 @@ piso) cambia de canal**. Por eso en el reproductor hay un botón **"↕ ▲▼ y
 ## 4. Pendiente
 
 - **CH + / CH −: CONFIRMADO que no llegan, ni con el detective en el reproductor ni con la sonda repetida (2026-10-27).** Tampoco el **verde**. El televisor se queda con esos botones. Lo anotado la primera vez (CH+ como rueda hacia arriba) no se repitió. Desde una página web **no se pueden usar**: solo una app oficial de Titan OS (DevView/Partner Portal, solicitud pendiente) podría recibirlos. Llegan como tecla: **rojo, amarillo, azul y Atrás (`Backspace`)**; ▲▼ ◀▶ como rueda y puntero; volumen/silencio solo un aviso de foco. Rojo, amarillo, azul y ▲▼ andan también con YouTube en pantalla.
-- Por probar con el detective (puede haber más botones que lleguen): números 0–9, INFO, GUÍA, MENÚ, OK largo, ◀ ▶, play/pausa/avance/retroceso.
+- Sin probar (el detective se retiró del portal el 2026-12-13; quedan la sonda y `control/`): números 0–9, INFO, GUÍA, MENÚ, OK largo, ◀ ▶, play/pausa/avance/retroceso.
 - Probar el **verde** (favorito) con un canal.
 - Una app web real de Titan OS (DevView) recibiría teclas como las apps oficiales: depende de la aprobación.
