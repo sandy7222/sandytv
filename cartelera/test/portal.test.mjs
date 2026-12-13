@@ -39,6 +39,9 @@ test('los vivos oficiales tienen identidad única, categoría y logo local dispo
     "UClTDogLGNB4vl9b9mGe0XRA": "documentales",
     "UCuTSm59-_kap6J7Se-orUVA": "documentales",
     "UCKVtMu6QLSEA528Li51ndPQ": "documentales",
+    "UCQySZQ6rrgJXRuonMwIIGMA": "infantiles",
+    "UCtW5GPO_DZon6zVAuinvwxA": "infantiles",
+    "UCYQo8CdhXD22qfwUBUw591Q": "infantiles",
     "UC9PIfDp0yx6QRTMVMltMZyA": "infantiles"
 })) {
     const vivo = canales.find(c => c.canal === canal);
@@ -59,5 +62,7 @@ test('Historia tiene logo y los documentales destacados quedan primero sin cambi
   const codigo = html.match(/function canalesDeCategoria[\s\S]*?\n  }/)[0];
   const lista = runInNewContext(codigo + "\ncanalesDeCategoria(canales, 'documentales')", { canales });
   assert.deepEqual(Array.from(lista, c => c.id), ['sandytv.historia','yt.discovery','yt.turbo','yt.animalplanet','yt.natgeo','otro']);
+  const infantiles = runInNewContext(codigo + "\ncanalesDeCategoria(canales, 'infantiles')", { canales: [{id:'otro', categoria:'infantiles'}, ...canales] });
+  assert.deepEqual(Array.from(infantiles, c => c.id), ['yt.discoverykids','yt.cartoon','yt.wbkids','yt.plimplim','otro']);
   assert.equal(JSON.stringify(canales), antes);
 });

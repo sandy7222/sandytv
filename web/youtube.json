@@ -12,6 +12,9 @@
     {"id": "yt.turbo", "nombre": "Discovery Turbo", "canal": "UClTDogLGNB4vl9b9mGe0XRA", "categoria": "documentales", "logoLocal": "logos-youtube/turbo.jpg"},
     {"id": "yt.animalplanet", "nombre": "Animal Planet", "canal": "UCuTSm59-_kap6J7Se-orUVA", "categoria": "documentales", "logoLocal": "logos-youtube/animalplanet.jpg"},
     {"id": "yt.discoverykids", "nombre": "Discovery Kids", "canal": "UC9PIfDp0yx6QRTMVMltMZyA", "categoria": "infantiles", "logoLocal": "logos-youtube/discoverykids.jpg"},
-    {"id": "yt.natgeo", "nombre": "Nat Geo en Español", "canal": "UCKVtMu6QLSEA528Li51ndPQ", "categoria": "documentales", "logoLocal": "logos-youtube/natgeo.jpg"}
+    {"id": "yt.natgeo", "nombre": "Nat Geo en Español", "canal": "UCKVtMu6QLSEA528Li51ndPQ", "categoria": "documentales", "logoLocal": "logos-youtube/natgeo.jpg"},
+    {"id": "yt.cartoon", "nombre": "Cartoon Network LA", "canal": "UCQySZQ6rrgJXRuonMwIIGMA", "categoria": "infantiles", "logoLocal": "logos-youtube/cartoon.jpg"},
+    {"id": "yt.wbkids", "nombre": "WB Kids Latino", "canal": "UCtW5GPO_DZon6zVAuinvwxA", "categoria": "infantiles", "logoLocal": "logos-youtube/wbkids.jpg"},
+    {"id": "yt.plimplim", "nombre": "Plim Plim", "canal": "UCYQo8CdhXD22qfwUBUw591Q", "categoria": "infantiles", "logoLocal": "logos-youtube/plimplim.jpg"}
   ]
 }

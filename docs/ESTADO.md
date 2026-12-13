@@ -18,6 +18,10 @@ Canal Historia pasa de su pestaña propia al inicio de Documentales con el logo 
 
 El vivo oficial EYDd5U7fQXQ se agregó a Documentales después de Animal Planet con su logo. Al verificar, YouTube permitía incrustarlo y ofrecía 1080p. La calidad sigue siendo automática. Pasaron las 84 pruebas. Pendiente de publicación y prueba en el Philips.
 
+**Publicación de los vivos y Canal Historia (13/12/2026)**
+
+Se subieron b97c672, c68d5d0 y 6d8bbc2. Se suman a Infantiles Cartoon Network LA, WB Kids Latino y Plim Plim con sus logos oficiales, después de Discovery Kids. Los tres vivos coincidían con los enlaces enviados y permitían reproducción integrada. Pasaron las 84 pruebas. Pendiente de comprobar en el Philips.
+
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 
 **Cómo está hoy**

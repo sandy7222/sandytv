@@ -519,7 +519,7 @@
       return ch.categoria === categoria || (categoria === 'argentina' && ch.prog && ch.categoria === 'pesca');
     });
     var destacados = categoria === 'documentales' ? ['sandytv.historia', 'yt.discovery', 'yt.turbo', 'yt.animalplanet', 'yt.natgeo']
-      : categoria === 'infantiles' ? ['yt.discoverykids'] : [];
+      : categoria === 'infantiles' ? ['yt.discoverykids', 'yt.cartoon', 'yt.wbkids', 'yt.plimplim'] : [];
     if (!destacados.length) return grupo;
     var primeros = [];
     destacados.forEach(function (id) {
