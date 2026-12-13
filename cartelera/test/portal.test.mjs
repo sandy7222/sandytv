@@ -45,3 +45,18 @@ test('los vivos oficiales tienen identidad única, categoría y logo local dispo
     assert.ok(readFileSync(new URL('../../web/' + vivo.logoLocal, import.meta.url)).length);
   }
 });
+
+test('Historia tiene logo y los documentales destacados quedan primero sin cambiar los números', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const config = html.match(/sumarProg\(h, (\{[^}]+\})/)[1];
+  const historia = runInNewContext('(' + config + ')');
+  assert.equal(historia.categoria, 'documentales');
+  assert.ok(historia.logo && readFileSync(new URL('../../web/p/' + historia.logo, import.meta.url)).length);
+  const yt = JSON.parse(readFileSync(new URL('../../web/youtube.json', import.meta.url))).canales;
+  const canales = [{ id: 'otro', categoria: 'documentales' }, ...yt, historia].map((c,i) => ({...c, numero:i+1}));
+  const antes = JSON.stringify(canales);
+  const codigo = html.match(/function canalesDeCategoria[\s\S]*?\n  }/)[0];
+  const lista = runInNewContext(codigo + "\ncanalesDeCategoria(canales, 'documentales')", { canales });
+  assert.deepEqual(Array.from(lista, c => c.id), ['sandytv.historia','yt.discovery','yt.turbo','yt.animalplanet','otro']);
+  assert.equal(JSON.stringify(canales), antes);
+});

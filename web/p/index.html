@@ -513,10 +513,25 @@
       c.appendChild(btn(g.nombre, g.id === catActual, function () { catActual = g.id; refrescar(); }));
     });
   }
+  // Orden visual de la grilla. El zapping, los números y las listas conservan su orden.
+  function canalesDeCategoria(lista, categoria) {
+    var grupo = lista.filter(function (ch) {
+      return ch.categoria === categoria || (categoria === 'argentina' && ch.prog && ch.categoria === 'pesca');
+    });
+    var destacados = categoria === 'documentales' ? ['sandytv.historia', 'yt.discovery', 'yt.turbo', 'yt.animalplanet']
+      : categoria === 'infantiles' ? ['yt.discoverykids'] : [];
+    if (!destacados.length) return grupo;
+    var primeros = [];
+    destacados.forEach(function (id) {
+      grupo.forEach(function (ch) { if (ch.id === id) primeros.push(ch); });
+    });
+    return primeros.concat(grupo.filter(function (ch) { return destacados.indexOf(ch.id) < 0; }));
+  }
+
   function dibujarLista(sinMedir) {
     var cont = $('lista'); cont.innerHTML = ''; $('nav').innerHTML = '';
     var l = activa();
-    var mostrar = l ? canalesDeLista(l) : visibles().filter(function (ch) { return ch.categoria === catActual || (catActual === 'argentina' && ch.prog && ch.categoria === 'pesca'); }); // el canal propio tambien aparece entre los argentinos
+    var mostrar = l ? canalesDeLista(l) : canalesDeCategoria(visibles(), catActual);
     if (l && !mostrar.length) { cont.textContent = 'Esta lista está vacía. Elegí "Todos los canales" y tocá la ☆ de los canales que quieras agregar.'; return; }
     var dest = destino();
     var paginas = Math.max(1, Math.ceil(mostrar.length / porPagina));
@@ -1127,7 +1142,7 @@
     canales = (c.canales || []).filter(function (x) { return x.enlaces && x.enlaces.some(function (e) { return esHttps(e.url); }); });
     return fetch(URL_YOUTUBE).then(function (r) { return r.json(); }).catch(function () { return { canales: [] }; }).then(function (y) { sumarYoutube(y); sumarPropios(); sumarAgregados(); return c; })
       .then(function () { return fetch(URL_PROG).then(function (r) { return r.json(); }).catch(function () { return null; }); }).then(function (p) { sumarProg(p, { id: 'sandytv.pesca', nombre: 'Sandy Caza y Pesca TV', categoria: 'pesca', categoriaNombre: 'Pesca y Camping', logo: 'canal-pesca.webp', marca: 'canal-pesca.webp' });
-        return fetch(URL_PROG_HIST).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }).then(function (h) { sumarProg(h, { id: 'sandytv.historia', nombre: 'Canal Historia', categoria: 'historia', categoriaNombre: 'Historia', logo: '', marca: '' }); return c; });
+        return fetch(URL_PROG_HIST).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }).then(function (h) { sumarProg(h, { id: 'sandytv.historia', nombre: 'Canal Historia', categoria: 'documentales', categoriaNombre: 'Documentales', logo: 'canal-historia.jpg', marca: '' }); return c; });
   }).then(function (c) {
     if (!canales.some(function (x) { return x.categoria === catActual; }) && canales.length) catActual = canales[0].categoria;
     cargarListas();

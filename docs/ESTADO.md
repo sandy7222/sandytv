@@ -10,6 +10,10 @@ Se renovó la pantalla de canales en web/p/index.html con atardecer.svg, menú e
 
 Se agregaron Discovery Channel, Discovery Turbo y Animal Planet en Documentales y Discovery Kids en Infantiles, con sus logos oficiales. Al verificar, las páginas /live coincidían con NMwFW4N1Irg, m-Gf57sW1-8, DzUXLFSjdlY y skZfXJgCmHI respectivamente. YouTube informaba emisión activa y permiso para incrustar. La programación puede cambiar. Pasaron 83 pruebas y se comprobó la incorporación con sumarYoutube y la cartelera pública. Falta probar la reproducción en el Philips.
 
+**Documentales (13/12/2026, local)**
+
+Canal Historia pasa de su pestaña propia al inicio de Documentales con el logo de History Latinoamérica en la grilla. Le siguen Discovery Channel, Discovery Turbo y Animal Planet. Discovery Kids encabeza Infantiles. El orden visual conserva los números, el zapping y las listas. Pasaron 84 pruebas. Vista previa en Chrome con la cartelera pública y los cambios locales, pendiente de publicación y prueba en el Philips.
+
 ## Para retomar (leer esto primero; el detalle histórico sigue más abajo)
 
 **Cómo está hoy**
