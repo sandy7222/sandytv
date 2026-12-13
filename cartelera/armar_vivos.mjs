@@ -6,7 +6,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vivosDesdeApi, vivosDesdePagina } from './lib/vivos.mjs';
+import { vivosDesdeApi, vivosDesdePagina, candidatos } from './lib/vivos.mjs';
 
 const aca = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -14,6 +14,7 @@ const i = args.indexOf('--salida');
 const salida = path.resolve(aca, i >= 0 ? args[i + 1] : 'salida_vivos');
 const { canales = [] } = JSON.parse(await readFile(path.resolve(aca, '../web/youtube.json'), 'utf8'));
 const CLAVE = process.env.YOUTUBE_API_KEY || '';
+const PUBLICADO = 'https://sandy7222.github.io/sandytv/vivos.json';
 const MAX_BUSQUEDAS = 6; // búsquedas caras (100 unidades): solo para los canales que no se resolvieron de la otra forma
 
 async function api(recurso, params) {
@@ -29,14 +30,17 @@ const detalles = async ids => ids.length
 
 async function conApi() {
   const res = {};
+  // Lo publicado la vez anterior: si ese video sigue en vivo, no hace falta buscarlo
+  let previo = {};
+  try { const r = await fetch(PUBLICADO, { signal: AbortSignal.timeout(20000) }); if (r.ok) previo = (await r.json()).canales || {}; } catch { /* primera vez */ }
   // Los vivos que están en marcha aparecen entre lo último que subió el canal
   const ch = await api('channels', { part: 'contentDetails', id: canales.map(c => c.canal).join(','), maxResults: 50 });
   const subidas = Object.fromEntries((ch.items || []).map(c => [c.id, c.contentDetails?.relatedPlaylists?.uploads]));
   for (const c of canales) {
     try {
       const lista = subidas[c.canal];
-      const ids = lista ? ((await api('playlistItems', { part: 'contentDetails', playlistId: lista, maxResults: 50 })).items || []).map(x => x.contentDetails.videoId) : [];
-      res[c.canal] = await detalles(ids);
+      const ultimos = lista ? ((await api('playlistItems', { part: 'contentDetails', playlistId: lista, maxResults: 50 })).items || []).map(x => x.contentDetails.videoId) : [];
+      res[c.canal] = await detalles(candidatos(c, previo[c.canal], ultimos));
     } catch (e) { console.log(c.nombre + ': ' + e.message); res[c.canal] = []; }
   }
   // Vivos que arrancaron hace mucho y ya quedaron lejos en la lista: búsqueda (cara), con tope

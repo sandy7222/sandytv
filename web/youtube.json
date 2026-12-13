@@ -16,6 +16,6 @@
     {"id": "yt.cartoon", "nombre": "Cartoon Network LA", "canal": "UCQySZQ6rrgJXRuonMwIIGMA", "categoria": "infantiles", "logoLocal": "logos-youtube/cartoon.jpg"},
     {"id": "yt.wbkids", "nombre": "WB Kids Latino", "canal": "UCtW5GPO_DZon6zVAuinvwxA", "categoria": "infantiles", "logoLocal": "logos-youtube/wbkids.jpg"},
     {"id": "yt.plimplim", "nombre": "Plim Plim", "canal": "UCYQo8CdhXD22qfwUBUw591Q", "categoria": "infantiles", "logoLocal": "logos-youtube/plimplim.jpg"},
-    {"id": "yt.lnmas", "nombre": "LN+", "canal": "UCba3hpU7EFBSk817y9qZkiA", "categoria": "argentina", "logoLocal": "logos-youtube/lnmas.png"}
+    {"id": "yt.lnmas", "nombre": "LN+", "canal": "UCba3hpU7EFBSk817y9qZkiA", "categoria": "argentina", "logoLocal": "logos-youtube/lnmas.png", "video": "FEWZjXJ7M0c"}
   ]
 }

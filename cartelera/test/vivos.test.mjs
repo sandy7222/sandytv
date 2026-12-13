@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { vivosDesdeApi, vivosDesdePagina } from '../lib/vivos.mjs';
+import { vivosDesdeApi, vivosDesdePagina, candidatos } from '../lib/vivos.mjs';
 
 const item = (id, { vivo = 'live', emb = true, vistas = '10' } = {}) => ({
   id, snippet: { liveBroadcastContent: vivo }, status: { embeddable: emb }, liveStreamingDetails: { concurrentViewers: vistas }
@@ -65,4 +65,17 @@ test('LN+ está entre los vivos, con su logo guardado en la página', () => {
   assert.equal(ln.categoria, 'argentina');
   assert.ok(readFileSync(new URL('../../web/' + ln.logoLocal, import.meta.url)).length);
   assert.equal(canales.at(-1).id, 'yt.lnmas'); // al final, para no correr los números de los demás
+});
+
+test('candidatos: primero el video anotado a mano y los de la vez anterior, sin repetir y hasta 50', () => {
+  const subidas = Array.from({ length: 60 }, (_, i) => 'sub' + String(i).padStart(8, '0'));
+  const r = candidatos({ video: 'FEWZjXJ7M0c' }, ['AAAAAAAAAAA', 'FEWZjXJ7M0c'], subidas);
+  assert.deepEqual(r.slice(0, 3), ['FEWZjXJ7M0c', 'AAAAAAAAAAA', 'sub00000000']);
+  assert.equal(r.length, 50);
+  assert.deepEqual(candidatos({}, undefined, undefined), []);
+});
+
+test('LN+ tiene anotado su video, porque es un vivo viejo que no aparece entre lo último subido', () => {
+  const { canales } = JSON.parse(readFileSync(new URL('../../web/youtube.json', import.meta.url), 'utf8'));
+  assert.equal(canales.find(c => c.id === 'yt.lnmas').video, 'FEWZjXJ7M0c');
 });

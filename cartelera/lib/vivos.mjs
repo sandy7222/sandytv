@@ -21,3 +21,9 @@ export function vivosDesdePagina(html) {
   }
   return ids;
 }
+
+// Qué videos preguntarle a la API por un canal: el anotado a mano en youtube.json ("video"), los que estaban en vivo la
+// vez anterior y lo último que subió. Un vivo que arrancó hace días ya no aparece entre lo último: por eso los dos primeros.
+export function candidatos(canal, previos, subidas) {
+  return [...new Set([canal?.video, ...(previos || []), ...(subidas || [])].filter(id => /^[\w-]{11}$/.test(id || '')))].slice(0, 50);
+}
