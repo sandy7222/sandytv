@@ -48,9 +48,20 @@ test('la página de la portada: banner, vivo en chico, influencers, comerciales 
   for (const id of ['banner', 'vivo', 'influencers', 'sala']) assert.match(html, new RegExp('id="' + id + '"'), 'falta ' + id);
   assert.match(html, /programacion\.json/);
   assert.match(html, /mute=1/); // el vivo chico va sin sonido
-  assert.match(html, /#ver=sandytv\.pesca/); // "Ver en vivo" vuelve al canal
   assert.match(html, /'\.\.\/' \+ c\.archivo/); // comerciales propios antes de cada video
   assert.match(html, /setOption', \['captions'/); // sin subtítulos, como en el resto
+});
+
+test('"Ver en vivo" pone el canal ahí mismo, con sonido, siguiendo la grilla (sin cambiar de página)', () => {
+  const html = leer('web/p/pesca/index.html');
+  // En el Philips, al cambiar de página el video no arranca con sonido sin un toque: el vivo se ve dentro de la portada
+  assert.doesNotMatch(html, /location\.href = CANAL/);
+  assert.match(html, /\$\('vVer'\)\.onclick = verVivo/);
+  assert.match(html, /\$\('vPantalla'\)\.onclick = verVivo/);
+  assert.match(html, /capa: 'vivo'/);
+  assert.match(html, /function pasarVivo\(/);
+  assert.match(html, /loadVideoById', \[\{ videoId: p\.v, startSeconds: desde \}\]/); // un solo reproductor que cambia de programa
+  assert.match(html, /currentTime = desde/); // los espacios auspiciados también entran en el segundo justo
 });
 
 test('desde el canal de pesca hay un botón a la portada y la portada puede abrir el canal', () => {

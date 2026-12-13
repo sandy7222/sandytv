@@ -15,7 +15,9 @@
   al lado una pantallita con lo que está pasando ahora en el canal (sin sonido) y abajo todos los videos de cada influencer.
   Los datos salen de programacion.json (lo arma GitHub cada 6 horas: programas = grilla, portada = estrenos y videos).
   Elegir un video pasa primero los espacios auspiciados propios y después el video de YouTube en pantalla completa.
-  "Ver en vivo" vuelve al canal (../#ver=sandytv.pesca). Atrás (Backspace en el Philips, Escape en la PC) cierra el video.
+  "Ver en vivo" pone el canal acá mismo, en pantalla completa y con sonido, siguiendo la grilla (no cambia de página: en el
+  Philips, una página recién abierta no puede arrancar video con sonido sin un toque). Atrás (Backspace en el Philips,
+  Escape en la PC) cierra el video y vuelve a la portada.
 -->
 <style>
   :root { --fondo:#0A0E1A; --sup:#141B2D; --acento:#22D3EE; --vivo:#EF4444; --texto:#F1F5F9; --suave:#94A3B8; }
@@ -139,7 +141,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var enGithub = location.hostname.indexOf('github.io') >= 0;
   var URL_PROG = new URLSearchParams(location.search).get('datos') || (enGithub ? '../../programacion.json' : 'https://sandy7222.github.io/sandytv/programacion.json');
-  var CANAL = '../#ver=sandytv.pesca'; // la página de canales abre directo este canal
   var DIA = 86400, desfase = 0; // desfase: diferencia entre el reloj del televisor y la hora real (la da el servidor)
   var datos = null, creadores = [], estrenos = [], comerciales = [], porV = {};
   function ahora() { return Math.floor((Date.now() + desfase) / 1000); }
@@ -150,9 +151,8 @@
     img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg'; };
     img.src = 'https://i.ytimg.com/vi/' + v + (grande ? '/maxresdefault.jpg' : '/mqdefault.jpg');
   }
-  function irAlCanal() { location.href = CANAL; }
-  $('bVivoCab').onclick = irAlCanal; $('vVer').onclick = irAlCanal; $('vPantalla').onclick = irAlCanal;
-  $('vPantalla').onkeydown = function (e) { if (e.key === 'Enter') irAlCanal(); };
+  $('bVivoCab').onclick = function () { verVivo(); }; $('vVer').onclick = verVivo; $('vPantalla').onclick = verVivo;
+  $('vPantalla').onkeydown = function (e) { if (e.key === 'Enter') verVivo(); };
   $('bCanales').onclick = function () { location.href = '../'; };
 
   /* ---------- Datos: la portada que arma GitHub; si todavía no está, se arma con los videos de la grilla ---------- */
@@ -372,12 +372,16 @@
   }
   // Sin subtítulos, como en el canal: la orden se repite al cargar, al arrancar, cuando YouTube avisa y a los 2, 5 y 10 segundos.
   function ytOrden(func, args) { var f = $('yt'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 1, channel: 'widget' }), '*'); } catch (e) {} }
-  function ponerYoutube(x, mio) {
+  var ytListo = false;
+  function ponerYoutube(x, mio, desde) {
+    ytListo = false;
     var f = document.createElement('iframe'); f.id = 'yt';
     f.allow = 'autoplay; encrypted-media; fullscreen'; f.setAttribute('allowfullscreen', '');
-    f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(x.v) + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
+    f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(x.v) + '?autoplay=1&start=' + Math.floor(desde || 0) + '&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
     f.onload = function () {
       if (mio !== intento) return;
+      ytListo = true;
+      if (vivoP && !vivoP.a && vivoP.v !== x.v) ytOrden('loadVideoById', [{ videoId: vivoP.v, startSeconds: Math.max(0, ahora() - vivoP.i) }]); // cambió el programa mientras cargaba
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
       sinSubtitulosEn(ytOrden);
       [2000, 5000, 10000].forEach(function (ms) { setTimeout(function () { if (mio === intento) sinSubtitulosEn(ytOrden); }, ms); });
@@ -397,10 +401,53 @@
     if (d.event === 'onApiChange' || (d.event === 'onStateChange' && d.info === 1)) sinSubtitulosEn(ytOrden);
     var estado = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
     if (estado === 0 && history.state && history.state.capa === 'video') history.back(); // terminó: vuelve a la portada
+    if (estado === 0 && vivoP && history.state && history.state.capa === 'vivo') pasarVivo(intento, vivoP.i + vivoP.d); // el video terminó antes: sigue el próximo
   });
+  /* ---------- El canal en vivo, acá mismo: lo que marca la grilla en este momento, con sonido ---------- */
+  // Un solo reproductor de YouTube que cambia de programa; los espacios auspiciados (video nuestro) se ponen encima.
+  // Cada programa arranca en el segundo que corresponde a la hora, y al terminar pasa solo al siguiente.
+  var vivoP = null, tVivo = null, tCartel = null;
+  function verVivo() {
+    var mio = ++intento;
+    pantallaCompleta();
+    $('sala').className = 'ver';
+    history.pushState({ capa: 'vivo' }, '');
+    actualizar();
+    pasarVivo(mio);
+  }
+  function cartel(texto, ms) {
+    clearTimeout(tCartel); $('cartel').textContent = texto; $('cartel').className = 'ver';
+    if (ms) tCartel = setTimeout(function () { $('cartel').className = ''; }, ms);
+  }
+  function pasarVivo(mio, desdeInstante) {
+    if (mio !== intento) return;
+    clearTimeout(tVivo);
+    var s = $('sala'); [].slice.call(s.querySelectorAll('video')).forEach(function (x) { try { x.pause(); } catch (e) {} x.src = 'about:blank'; s.removeChild(x); });
+    var t = Math.max(ahora(), desdeInstante || 0), a = enGrilla(t);
+    if (!a) { vivoP = null; ytOrden('pauseVideo'); cartel('La programación del canal no está disponible ahora'); return; }
+    var p = a.p, desde = Math.max(0, Math.floor(t - p.i));
+    vivoP = p;
+    if (p.a) { // espacio auspiciado: nuestro video, encima del de YouTube (que se pausa)
+      ytOrden('pauseVideo');
+      var vid = document.createElement('video'); vid.autoplay = true; vid.playsInline = true;
+      vid.onloadedmetadata = function () { if (desde > 0 && desde < vid.duration) vid.currentTime = desde; };
+      vid.onerror = function () { pasarVivo(mio, p.i + p.d); }; // si no carga, se sigue con lo próximo
+      vid.src = '../' + p.a; // los archivos están en /p/spots/
+      s.insertBefore(vid, $('cartel'));
+      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      cartel('Espacio auspiciado · ' + p.t.replace(/^Espacio auspiciado:\s*/, ''));
+    } else {
+      if ($('yt') && ytListo) { ytOrden('loadVideoById', [{ videoId: p.v, startSeconds: desde }]); sinSubtitulosEn(ytOrden); }
+      else if (!$('yt')) ponerYoutube(p, mio, desde);
+      cartel('🔴 EN VIVO · Sandy Caza y Pesca TV · ' + p.t + ' · ' + p.c, 7000);
+    }
+    tVivo = setTimeout(function () { pasarVivo(mio, p.i + p.d); }, Math.max(1000, (p.i + p.d - t) * 1000 + 300));
+  }
+
   function cerrarSala() {
     if (!$('sala').className) return;
     intento++;
+    clearTimeout(tVivo); clearTimeout(tCartel); vivoP = null; ytListo = false;
     var s = $('sala'); [].slice.call(s.querySelectorAll('video, iframe')).forEach(function (x) { try { x.pause && x.pause(); } catch (e) {} x.src = 'about:blank'; s.removeChild(x); });
     s.className = ''; $('cartel').className = '';
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
