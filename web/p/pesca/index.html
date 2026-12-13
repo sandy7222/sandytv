@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandyTV · Sandy Caza y Pesca TV</title>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="icon" type="image/png" sizes="192x192" href="../../icono-192.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<meta name="theme-color" content="#0A0E1A">
+<!--
+  Portada del canal propio Sandy Caza y Pesca TV (página secundaria de /p/). El canal sigue andando como siempre en la
+  grilla; esta página es para "profundizar": arriba un banner con los estrenos de la semana (rota solo, con adelanto mudo),
+  al lado una pantallita con lo que está pasando ahora en el canal (sin sonido) y abajo todos los videos de cada influencer.
+  Los datos salen de programacion.json (lo arma GitHub cada 6 horas: programas = grilla, portada = estrenos y videos).
+  Elegir un video pasa primero los espacios auspiciados propios y después el video de YouTube en pantalla completa.
+  "Ver en vivo" vuelve al canal (../#ver=sandytv.pesca). Atrás (Backspace en el Philips, Escape en la PC) cierra el video.
+-->
+<style>
+  :root { --fondo:#0A0E1A; --sup:#141B2D; --acento:#22D3EE; --vivo:#EF4444; --texto:#F1F5F9; --suave:#94A3B8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--fondo); color:var(--texto); font-family:system-ui, Roboto, Arial, sans-serif; }
+  html { font-size:calc(100vw / 96); scrollbar-width:none; } ::-webkit-scrollbar { width:0; height:0; } /* 1rem = 20 px en un televisor de 1920 */
+  button { font:inherit; color:var(--texto); background:var(--sup); border:0.15rem solid transparent; border-radius:0.6rem; padding:0.5rem 1rem; cursor:pointer; font-size:1rem; }
+  button:hover, button:focus { border-color:var(--acento); outline:none; }
+  #cab { position:sticky; top:0; z-index:5; background:linear-gradient(var(--fondo) 75%, #0A0E1A00); padding:1rem 2.4rem 0.8rem; display:flex; align-items:center; gap:1.2rem; }
+  #cab img { height:3.2rem; border-radius:0.5rem; }
+  .logo { font-size:1.8rem; font-weight:800; } .logo small { display:block; font-size:1rem; font-weight:600; color:var(--suave); }
+  #cab .esp { flex:1; }
+  #bVivoCab { background:var(--vivo); font-weight:800; }
+  /* Arriba: banner de estrenos (izquierda) y el vivo en chico (derecha) */
+  #arriba { display:flex; gap:1.2rem; margin:0.2rem 2.4rem 1.2rem; height:29rem; }
+  #banner { position:relative; flex:1; border-radius:1rem; overflow:hidden; background:#000; }
+  #bFondo, #bClip { position:absolute; left:0; width:100%; border:0; }
+  #bFondo { top:0; height:100%; object-fit:cover; transition:opacity .8s; }
+  #bClip { top:50%; height:200%; transform:translateY(-50%); pointer-events:none; opacity:0; transition:opacity .8s; }
+  #banner.clip #bClip { opacity:1; } #banner.clip #bFondo { opacity:0; }
+  #banner .velo { position:absolute; inset:0; background:linear-gradient(90deg, #0A0E1Af5 0%, #0A0E1Ab0 40%, #0A0E1A00 72%), linear-gradient(#0A0E1A00 70%, #0A0E1Acc); }
+  #banner .datos { position:absolute; left:2.6rem; top:0; bottom:0; width:32rem; display:flex; flex-direction:column; justify-content:center; gap:0.7rem; }
+  #bEtiqueta { color:var(--acento); font-weight:800; font-size:0.95rem; letter-spacing:0.08rem; }
+  #bTitulo { font-size:2.1rem; font-weight:800; line-height:1.1; margin:0; max-height:7rem; overflow:hidden; }
+  #bMeta { color:#CBD5E1; font-size:1rem; }
+  #bVer { align-self:flex-start; background:var(--acento); color:#001018; font-weight:800; font-size:1.15rem; padding:0.6rem 1.4rem; }
+  .bFlecha { position:absolute; top:50%; transform:translateY(-50%); font-size:2rem; padding:0.5rem 0.8rem; background:#0008; z-index:2; }
+  #bAnt { left:0.5rem; } #bSig { right:0.5rem; }
+  #bPuntos { position:absolute; right:1.6rem; bottom:1rem; display:flex; gap:0.5rem; z-index:2; }
+  #bPuntos button { width:2.4rem; height:0.4rem; padding:0; border:0; border-radius:0.2rem; background:#FFFFFF55; overflow:hidden; }
+  #bPuntos button.on { background:#FFFFFF33; }
+  #bPuntos button.on i { display:block; height:100%; width:0; background:var(--acento); animation:llenar linear forwards; }
+  @keyframes llenar { to { width:100%; } }
+  #vivo { width:30rem; display:flex; flex-direction:column; gap:0.45rem; background:var(--sup); border-radius:1rem; padding:0.9rem; }
+  #vivo > * { flex-shrink:0; }
+  #vEtiqueta { font-weight:800; color:var(--vivo); letter-spacing:0.08rem; font-size:0.95rem; }
+  #vEtiqueta::before { content:''; display:inline-block; width:0.7rem; height:0.7rem; border-radius:50%; background:var(--vivo); margin-right:0.5rem; animation:titila 1.4s infinite; }
+  @keyframes titila { 50% { opacity:0.25; } }
+  #vPantalla { position:relative; width:100%; padding-top:56.25%; border-radius:0.6rem; overflow:hidden; background:#000; cursor:pointer; border:0.15rem solid transparent; }
+  #vPantalla:hover, #vPantalla:focus { border-color:var(--vivo); outline:none; }
+  #vPantalla img, #vPantalla iframe { position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; }
+  #vPantalla iframe { pointer-events:none; }
+  #vAviso { position:absolute; inset:0; display:none; align-items:center; justify-content:center; text-align:center; padding:1rem; background:#000c; font-weight:700; }
+  #vPantalla.spot #vAviso { display:flex; }
+  #vTitulo { font-weight:700; font-size:1.05rem; line-height:1.25; max-height:2.6rem; overflow:hidden; }
+  #vCreador { color:var(--suave); font-size:0.9rem; }
+  #vBarra { height:0.3rem; background:#334155; border-radius:0.2rem; overflow:hidden; } #vBarra i { display:block; height:100%; background:var(--vivo); width:0; }
+  #vSigue { color:var(--suave); font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #vVer { background:var(--vivo); font-weight:800; margin-top:auto; }
+  /* Abajo: los videos de cada influencer */
+  #influencers { padding:0 2.4rem 3rem; }
+  .creador { margin-bottom:1.6rem; }
+  .creador h2 { font-size:1.35rem; margin:0 0 0.6rem; display:flex; align-items:baseline; gap:0.8rem; }
+  .creador h2 small { color:var(--suave); font-size:0.9rem; font-weight:500; }
+  .fila { display:grid; grid-template-columns:repeat(5, 1fr); gap:1rem; }
+  .creador:not(.abierto) .fila > :nth-child(n+6) { display:none; }
+  .vid { background:none; border:0.2rem solid transparent; border-radius:0.7rem; padding:0; text-align:left; transition:transform .15s; }
+  .vid:hover, .vid:focus { transform:scale(1.05); border-color:var(--acento); position:relative; z-index:2; }
+  .mini { position:relative; width:100%; padding-top:56.25%; overflow:hidden; border-radius:0.55rem; background:#1E293B; }
+  .mini img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .mini .dur { position:absolute; bottom:0.4rem; right:0.4rem; background:#000c; border-radius:0.35rem; padding:0.05rem 0.4rem; font-size:0.8rem; }
+  .mini .nuevo { position:absolute; top:0.4rem; left:0.4rem; background:var(--acento); color:#001018; font-weight:800; border-radius:0.35rem; padding:0.05rem 0.4rem; font-size:0.75rem; }
+  .vid .t { display:block; padding:0.4rem 0.2rem 0; font-size:0.95rem; font-weight:600; line-height:1.25; max-height:2.5rem; overflow:hidden; }
+  .vid .f { display:block; padding:0.15rem 0.2rem 0; font-size:0.8rem; color:var(--suave); }
+  .todos { margin-top:0.6rem; font-size:0.9rem; }
+  #aviso { padding:3rem 2.4rem; color:var(--suave); font-size:1.3rem; }
+  /* Reproducción: primero los espacios auspiciados (video común) y después YouTube */
+  #sala { position:fixed; inset:0; z-index:20; display:none; background:#000; }
+  #sala.ver { display:block; }
+  #sala video, #sala iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+  #cartel { position:absolute; top:1.5rem; left:2rem; z-index:3; background:#000a; border-radius:0.6rem; padding:0.4rem 0.9rem; font-size:1rem; display:none; }
+  #cartel.ver { display:block; }
+  #sensor { position:absolute; top:0; left:0; right:0; height:6rem; z-index:2; } /* sobre YouTube el mouse no avisa: esta franja despierta el botón */
+  #volver { position:absolute; top:1.5rem; right:2rem; z-index:4; font-size:1.2rem; opacity:0; transition:opacity .3s; }
+  #volver.ver { opacity:1; }
+</style>
+</head>
+<body>
+<div id="cab">
+  <img src="../canal-pesca.webp" alt="">
+  <div class="logo">Sandy Caza y Pesca TV<small>Portada del canal · videos de los influencers de pesca, caza y aire libre</small></div>
+  <span class="esp"></span>
+  <button id="bVivoCab" type="button">🔴 Ver el canal en vivo</button>
+  <button id="bCanales" type="button">📺 Todos los canales</button>
+</div>
+<div id="arriba">
+  <div id="banner">
+    <img id="bFondo" alt="">
+    <div class="velo"></div>
+    <div class="datos">
+      <div id="bEtiqueta"></div>
+      <h2 id="bTitulo"></h2>
+      <div id="bMeta"></div>
+      <button id="bVer" type="button">▶ Ver ahora</button>
+    </div>
+    <button class="bFlecha" id="bAnt" type="button" aria-label="Anterior">‹</button>
+    <button class="bFlecha" id="bSig" type="button" aria-label="Siguiente">›</button>
+    <div id="bPuntos"></div>
+  </div>
+  <div id="vivo">
+    <div id="vEtiqueta">EN VIVO AHORA EN EL CANAL</div>
+    <div id="vPantalla" tabindex="0" role="button" aria-label="Ver el canal en vivo"><img id="vFoto" alt=""><div id="vAviso"></div></div>
+    <div id="vTitulo"></div>
+    <div id="vCreador"></div>
+    <div id="vBarra"><i></i></div>
+    <div id="vSigue"></div>
+    <button id="vVer" type="button">▶ Ver en vivo con sonido</button>
+  </div>
+</div>
+<div id="influencers"></div>
+<div id="aviso">Cargando los videos…</div>
+
+<div id="sala">
+  <div id="cartel"></div>
+  <div id="sensor"></div>
+  <button id="volver" type="button">← Volver</button>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var enGithub = location.hostname.indexOf('github.io') >= 0;
+  var URL_PROG = new URLSearchParams(location.search).get('datos') || (enGithub ? '../../programacion.json' : 'https://sandy7222.github.io/sandytv/programacion.json');
+  var CANAL = '../#ver=sandytv.pesca'; // la página de canales abre directo este canal
+  var DIA = 86400, desfase = 0; // desfase: diferencia entre el reloj del televisor y la hora real (la da el servidor)
+  var datos = null, creadores = [], estrenos = [], comerciales = [], porV = {};
+  function ahora() { return Math.floor((Date.now() + desfase) / 1000); }
+  function duracion(s) { var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + (m < 10 ? '0' : '') + m + ' min' : m + ' min'; }
+  function fecha(f) { return new Date(f * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); }
+  function hora(s) { var d = new Date(s * 1000 - 10800000); return (d.getUTCHours() < 10 ? '0' : '') + d.getUTCHours() + ':' + (d.getUTCMinutes() < 10 ? '0' : '') + d.getUTCMinutes(); }
+  function foto(v, img, grande) {
+    img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg'; };
+    img.src = 'https://i.ytimg.com/vi/' + v + (grande ? '/maxresdefault.jpg' : '/mqdefault.jpg');
+  }
+  function irAlCanal() { location.href = CANAL; }
+  $('bVivoCab').onclick = irAlCanal; $('vVer').onclick = irAlCanal; $('vPantalla').onclick = irAlCanal;
+  $('vPantalla').onkeydown = function (e) { if (e.key === 'Enter') irAlCanal(); };
+  $('bCanales').onclick = function () { location.href = '../'; };
+
+  /* ---------- Datos: la portada que arma GitHub; si todavía no está, se arma con los videos de la grilla ---------- */
+  function prepararDatos() {
+    var p = datos.portada;
+    if (p && p.creadores && p.creadores.length) { creadores = p.creadores; estrenos = p.estrenos || []; }
+    else {
+      var vistos = {}, grupos = {};
+      datos.programas.forEach(function (x) {
+        if (x.a || vistos[x.v]) return; vistos[x.v] = 1;
+        (grupos[x.c] = grupos[x.c] || []).push({ v: x.v, t: x.t, d: x.d, f: x.f });
+      });
+      creadores = Object.keys(grupos).map(function (n) { return { n: n, videos: grupos[n].sort(function (a, b) { return (b.f || 0) - (a.f || 0); }) }; });
+      creadores.sort(function (a, b) { return (b.videos[0].f || 0) - (a.videos[0].f || 0); });
+      estrenos = creadores.slice(0, 5).map(function (c) { return { v: c.videos[0].v, i: Math.floor(c.videos[0].d * 0.3 / 10) * 10 }; });
+    }
+    creadores.forEach(function (c) { c.videos.forEach(function (x) { x.c = c.n; porV[x.v] = x; }); });
+    // Los espacios auspiciados son los mismos de la grilla (videos nuestros guardados en /p/spots/)
+    var ya = {};
+    comerciales = datos.programas.filter(function (x) { if (!x.a || ya[x.a]) return false; ya[x.a] = 1; return true; })
+      .map(function (x) { return { archivo: x.a, nombre: x.t.replace(/^Espacio auspiciado:\s*/, '') }; });
+  }
+
+  /* ---------- Los videos de cada influencer ---------- */
+  function tarjeta(x) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'vid';
+    var m = document.createElement('div'); m.className = 'mini';
+    var img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; foto(x.v, img); m.appendChild(img);
+    var d = document.createElement('span'); d.className = 'dur'; d.textContent = duracion(x.d); m.appendChild(d);
+    if (x.f && ahora() - x.f < 7 * DIA) { var n = document.createElement('span'); n.className = 'nuevo'; n.textContent = 'NUEVO'; m.appendChild(n); }
+    b.appendChild(m);
+    var t = document.createElement('span'); t.className = 't'; t.textContent = x.t; b.appendChild(t);
+    if (x.f) { var f = document.createElement('span'); f.className = 'f'; f.textContent = 'Publicado el ' + fecha(x.f); b.appendChild(f); }
+    b.onclick = function () { verVideo(x); };
+    return b;
+  }
+  function pintarInfluencers() {
+    var cont = $('influencers'); cont.innerHTML = '';
+    creadores.forEach(function (c) {
+      var s = document.createElement('section'); s.className = 'creador';
+      var h = document.createElement('h2'); h.textContent = c.n;
+      var sm = document.createElement('small'); sm.textContent = c.videos.length + (c.videos.length === 1 ? ' video' : ' videos'); h.appendChild(sm);
+      s.appendChild(h);
+      var fila = document.createElement('div'); fila.className = 'fila';
+      c.videos.forEach(function (x) { fila.appendChild(tarjeta(x)); });
+      s.appendChild(fila);
+      if (c.videos.length > 5) {
+        var t = document.createElement('button'); t.type = 'button'; t.className = 'todos';
+        t.textContent = 'Ver los ' + c.videos.length + ' videos ▾';
+        t.onclick = function () { var ab = s.classList.toggle('abierto'); t.textContent = ab ? 'Ver menos ▴' : 'Ver los ' + c.videos.length + ' videos ▾'; };
+        s.appendChild(t);
+      }
+      cont.appendChild(s);
+    });
+    $('aviso').style.display = creadores.length ? 'none' : 'block';
+    $('aviso').textContent = 'Todavía no hay videos.';
+  }
+
+  /* ---------- El vivo en chico: lo que está pasando ahora en el canal, sin sonido ---------- */
+  var vActual = null, vListo = false, vTimer = null;
+  function enGrilla(t) {
+    var ps = datos.programas;
+    for (var k = 0; k < ps.length; k++) if (t >= ps[k].i && t < ps[k].i + ps[k].d) return { p: ps[k], sig: ps[k + 1] };
+    return null;
+  }
+  function vOrden(func, args) { var f = $('vClip'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 3, channel: 'widget' }), '*'); } catch (e) {} }
+  function sinSubtitulosEn(orden) { orden('setOption', ['captions', 'track', {}]); orden('unloadModule', ['captions']); }
+  function pintarVivo() {
+    clearTimeout(vTimer);
+    var t = ahora(), a = enGrilla(t);
+    if (!a) { $('vTitulo').textContent = 'La programación no está disponible ahora'; $('vCreador').textContent = ''; $('vSigue').textContent = ''; return; }
+    var p = a.p, desde = t - p.i;
+    $('vTitulo').textContent = p.t;
+    $('vCreador').textContent = p.a ? 'Espacio auspiciado' : p.c + ' · empezó a las ' + hora(p.i);
+    $('vSigue').textContent = a.sig ? 'A las ' + hora(a.sig.i) + ': ' + a.sig.t : '';
+    $('vBarra').firstChild.style.width = Math.min(100, Math.round(desde / p.d * 100)) + '%';
+    $('vPantalla').className = p.a ? 'spot' : '';
+    $('vAviso').textContent = p.a ? 'Espacio auspiciado: ' + p.t.replace(/^Espacio auspiciado:\s*/, '') + (a.sig ? ' · en instantes: ' + a.sig.t : '') : '';
+    if (!p.a) {
+      foto(p.v, $('vFoto'));
+      var f = $('vClip');
+      if (!f) {
+        f = document.createElement('iframe'); f.id = 'vClip'; f.tabIndex = -1; f.allow = 'autoplay; encrypted-media';
+        f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(p.v) + '?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&start=' + desde +
+          '&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
+        f.onload = function () {
+          vListo = true;
+          try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 3, channel: 'widget' }), '*'); } catch (e) {}
+          vOrden('mute'); sinSubtitulosEn(vOrden);
+          if ($('sala').className) vOrden('pauseVideo');
+        };
+        $('vPantalla').insertBefore(f, $('vAviso')); // el src va antes de agregarlo: no suma un paso al historial
+      } else if (vListo && vActual !== p.v) {
+        vOrden('loadVideoById', [{ videoId: p.v, startSeconds: desde }]); vOrden('mute'); sinSubtitulosEn(vOrden);
+      }
+      vActual = p.v;
+      [2000, 5000].forEach(function (ms) { setTimeout(function () { sinSubtitulosEn(vOrden); }, ms); });
+    } else { vOrden('pauseVideo'); vActual = null; }
+    // se actualiza cuando termina el programa (y la barrita, cada medio minuto)
+    vTimer = setTimeout(pintarVivo, Math.max(1000, Math.min(30000, (p.i + p.d - t) * 1000 + 500)));
+  }
+
+  /* ---------- Banner de estrenos de la semana ---------- */
+  // Cada estreno se muestra 14 segundos: primero la foto y a los 2 segundos un adelanto mudo (desde el segundo "i").
+  // Pasa solo al siguiente, o con ‹ ›, los puntitos, las flechas ← → o los botones rojo y azul del control.
+  var B_FOTO = 2000, B_DURA = 14000;
+  var dest = [], bIdx = 0, bActivo = false, bTimers = [], bListo = false, bPedido = null, bVid = null, bVioCambio = true;
+  function bOrden(func, args) { var f = $('bClip'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 2, channel: 'widget' }), '*'); } catch (e) {} }
+  function bLimpiar() { bTimers.forEach(clearTimeout); bTimers = []; }
+  function bLuego(fn, ms) { bTimers.push(setTimeout(fn, ms)); }
+  function armarDestacadas() {
+    dest = estrenos.map(function (e) { return porV[e.v] && { x: porV[e.v], i: e.i || 0 }; }).filter(Boolean);
+    var pu = $('bPuntos'); pu.innerHTML = '';
+    dest.forEach(function (d, k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', d.x.t); b.appendChild(document.createElement('i')); b.onclick = function () { verSlide(k); }; pu.appendChild(b); });
+    $('banner').style.display = dest.length ? '' : 'none';
+  }
+  function pedirClip(d) {
+    bPedido = d; bVid = null; bVioCambio = false;
+    var f = $('bClip');
+    if (!f) {
+      f = document.createElement('iframe'); f.id = 'bClip'; f.tabIndex = -1; f.allow = 'autoplay; encrypted-media';
+      f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(d.x.v) + '?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&start=' + d.i +
+        '&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
+      var primero = d.x.v;
+      f.onload = function () {
+        bListo = true;
+        try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 2, channel: 'widget' }), '*'); } catch (e) {}
+        bOrden('mute'); sinSubtitulosEn(bOrden);
+        if (!bActivo) bOrden('pauseVideo');
+        else if (bPedido && bPedido.x.v !== primero) bOrden('loadVideoById', [{ videoId: bPedido.x.v, startSeconds: bPedido.i }]);
+      };
+      $('banner').insertBefore(f, $('bFondo').nextSibling);
+    } else if (bListo) {
+      bOrden('loadVideoById', [{ videoId: d.x.v, startSeconds: d.i }]); bOrden('mute'); sinSubtitulosEn(bOrden);
+    }
+    [2000, 5000].forEach(function (ms) { bLuego(function () { sinSubtitulosEn(bOrden); }, ms); });
+  }
+  function bMensaje(datosMsg) {
+    var d = datosMsg; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (!d) return;
+    if (d.event === 'onApiChange') sinSubtitulosEn(bOrden);
+    if (d.info && d.info.videoData && d.info.videoData.video_id) bVid = d.info.videoData.video_id;
+    var est = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
+    if (typeof est !== 'number') return;
+    if (est !== 1) bVioCambio = true;
+    // se muestra el adelanto recién cuando arrancó el video pedido (no el anterior que todavía avisa)
+    if (est === 1 && bActivo && bPedido && (bVid ? bVid === bPedido.x.v : bVioCambio)) { sinSubtitulosEn(bOrden); $('banner').classList.add('clip'); }
+  }
+  function verSlide(k) {
+    if (!dest.length) return;
+    bIdx = (k + dest.length) % dest.length;
+    var d = dest[bIdx], x = d.x;
+    bLimpiar();
+    $('banner').classList.remove('clip');
+    bOrden('pauseVideo');
+    foto(x.v, $('bFondo'), true);
+    $('bEtiqueta').textContent = '🆕 ESTRENO DE LA SEMANA · ' + x.c.toUpperCase();
+    $('bTitulo').textContent = x.t;
+    $('bMeta').textContent = [duracion(x.d), x.f ? 'Publicado el ' + fecha(x.f) : ''].filter(Boolean).join('  ·  ');
+    [].slice.call($('bPuntos').children).forEach(function (b, n) {
+      var i = b.firstChild; b.className = n === bIdx ? 'on' : '';
+      i.style.animation = 'none'; void i.offsetWidth; i.style.animation = n === bIdx ? 'llenar ' + B_DURA / 1000 + 's linear forwards' : '';
+    });
+    if (!bActivo) return;
+    bLuego(function () { pedirClip(d); }, B_FOTO);
+    bLuego(function () { verSlide(bIdx + 1); }, B_DURA);
+  }
+  // El banner y el vivo en chico se pausan si hay un video abierto o si se bajó la página
+  function actualizar() {
+    var arriba = window.scrollY < $('arriba').offsetTop + $('arriba').offsetHeight * 0.6;
+    var activo = !!(dest.length && !$('sala').className && arriba);
+    if (vActual && !$('sala').className && arriba) vOrden('playVideo'); else vOrden('pauseVideo');
+    if (activo === bActivo) return;
+    bActivo = activo;
+    if (activo) verSlide(bIdx);
+    else { bLimpiar(); bOrden('pauseVideo'); $('banner').classList.remove('clip'); [].slice.call($('bPuntos').querySelectorAll('i')).forEach(function (i) { i.style.animationPlayState = 'paused'; }); }
+  }
+  $('bAnt').onclick = function () { verSlide(bIdx - 1); };
+  $('bSig').onclick = function () { verSlide(bIdx + 1); };
+  $('bVer').onclick = function () { if (dest[bIdx]) verVideo(dest[bIdx].x); };
+  $('bFondo').onclick = $('bVer').onclick; $('banner').querySelector('.velo').onclick = $('bVer').onclick;
+  var tScroll = null;
+  window.addEventListener('scroll', function () { clearTimeout(tScroll); tScroll = setTimeout(actualizar, 200); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && history.state && history.state.capa) { e.preventDefault(); history.back(); return; }
+    if (!bActivo) return;
+    var k = e.keyCode;
+    if (k === 403 || e.key === 'ArrowLeft') { e.preventDefault(); verSlide(bIdx - 1); }      // rojo (◀◀) o ← en la PC
+    else if (k === 406 || e.key === 'ArrowRight') { e.preventDefault(); verSlide(bIdx + 1); } // azul (▶▶) o → en la PC
+  });
+
+  /* ---------- Ver un video: espacios auspiciados y después YouTube en pantalla completa ---------- */
+  // Abrir el video suma un paso al historial: así el botón Atrás del control lo cierra y vuelve a la portada.
+  var intento = 0, tVolver = null;
+  function pantallaCompleta() { try { var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} }
+  function verVideo(x) {
+    var mio = ++intento;
+    pantallaCompleta();
+    $('sala').className = 'ver';
+    history.pushState({ capa: 'video' }, '');
+    actualizar();
+    var coms = comerciales.slice(), n = 0, total = coms.length;
+    (function siguiente() {
+      if (mio !== intento) return;
+      var c = coms.shift();
+      if (!c) { $('cartel').className = ''; ponerYoutube(x, mio); return; }
+      n++;
+      var vid = document.createElement('video'); vid.autoplay = true; vid.playsInline = true;
+      $('cartel').textContent = 'Espacio auspiciado · ' + c.nombre + (total > 1 ? '  (' + n + ' de ' + total + ')' : '');
+      $('cartel').className = 'ver';
+      var fin = function () { if (vid.parentNode) vid.parentNode.removeChild(vid); siguiente(); };
+      vid.onended = fin; vid.onerror = fin; // si un espacio no carga, se sigue con el próximo
+      vid.src = '../' + c.archivo; // los archivos están en /p/spots/
+      $('sala').insertBefore(vid, $('sala').firstChild);
+      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    })();
+  }
+  // Sin subtítulos, como en el canal: la orden se repite al cargar, al arrancar, cuando YouTube avisa y a los 2, 5 y 10 segundos.
+  function ytOrden(func, args) { var f = $('yt'); if (!f) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [], id: 1, channel: 'widget' }), '*'); } catch (e) {} }
+  function ponerYoutube(x, mio) {
+    var f = document.createElement('iframe'); f.id = 'yt';
+    f.allow = 'autoplay; encrypted-media; fullscreen'; f.setAttribute('allowfullscreen', '');
+    f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(x.v) + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&hl=es&cc_load_policy=0&origin=' + encodeURIComponent(location.origin);
+    f.onload = function () {
+      if (mio !== intento) return;
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+      sinSubtitulosEn(ytOrden);
+      [2000, 5000, 10000].forEach(function (ms) { setTimeout(function () { if (mio === intento) sinSubtitulosEn(ytOrden); }, ms); });
+    };
+    $('sala').insertBefore(f, $('sala').firstChild); // el src se pone antes de agregarlo: así no suma un paso al historial
+  }
+  window.addEventListener('message', function (e) {
+    if ($('bClip') && e.source === $('bClip').contentWindow) { bMensaje(e.data); return; }
+    if ($('vClip') && e.source === $('vClip').contentWindow) {
+      var m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (x) { return; } }
+      if (m && (m.event === 'onApiChange' || (m.event === 'onStateChange' && m.info === 1))) sinSubtitulosEn(vOrden);
+      return;
+    }
+    if (!$('yt') || e.source !== $('yt').contentWindow) return;
+    var d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (!d) return;
+    if (d.event === 'onApiChange' || (d.event === 'onStateChange' && d.info === 1)) sinSubtitulosEn(ytOrden);
+    var estado = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
+    if (estado === 0 && history.state && history.state.capa === 'video') history.back(); // terminó: vuelve a la portada
+  });
+  function cerrarSala() {
+    if (!$('sala').className) return;
+    intento++;
+    var s = $('sala'); [].slice.call(s.querySelectorAll('video, iframe')).forEach(function (x) { try { x.pause && x.pause(); } catch (e) {} x.src = 'about:blank'; s.removeChild(x); });
+    s.className = ''; $('cartel').className = '';
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    actualizar();
+  }
+  window.addEventListener('popstate', function () { if (!(history.state && history.state.capa)) cerrarSala(); });
+  function verVolver() { $('volver').className = 'ver'; clearTimeout(tVolver); tVolver = setTimeout(function () { $('volver').className = ''; }, 4000); }
+  $('sensor').onmousemove = verVolver; $('sala').addEventListener('mousemove', verVolver);
+  $('volver').onclick = function () { history.back(); };
+
+  /* ---------- Arranque ---------- */
+  history.replaceState(null, '');
+  fetch(URL_PROG, { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('respuesta ' + r.status);
+    var h = Date.parse(r.headers.get('Date') || ''); if (h) desfase = h - Date.now(); // la hora del servidor corrige el reloj del televisor
+    return r.json();
+  }).then(function (j) {
+    if (!j || !j.programas || !j.programas.length) throw new Error('la grilla está vacía');
+    datos = j;
+    prepararDatos();
+    pintarInfluencers();
+    armarDestacadas();
+    pintarVivo();
+    actualizar();
+  }).catch(function (e) { $('aviso').textContent = 'No pude cargar los videos (' + e.message + '). Probá de nuevo en un rato.'; });
+})();
+</script>
+</body>
+</html>

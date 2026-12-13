@@ -4,7 +4,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsearSubidas, leerDatosVideo, datosDesdeApi, construirGrilla } from './lib/programacion.mjs';
+import { parsearSubidas, leerDatosVideo, datosDesdeApi, construirGrilla, armarPortada } from './lib/programacion.mjs';
 import { conLimite } from './lib/pool.mjs';
 
 const aca = path.dirname(fileURLToPath(import.meta.url));
@@ -102,7 +102,9 @@ const resultado = {
   formato: 'sandytv-programacion-1',
   generado: new Date(ahora * 1000).toISOString(),
   canal: { id: config.id, nombre: config.nombre, subtitulos: config.subtitulos || [] },
-  programas, historial, videos
+  programas, historial, videos,
+  // Para la portada del canal (web/p/pesca/): estrenos de la semana y los videos de cada influencer
+  portada: armarPortada(candidatos, { ahora, porCreador: config.videosPorCreador ?? 15 })
 };
 await mkdir(salida, { recursive: true });
 await writeFile(path.join(salida, 'programacion.json'), JSON.stringify(resultado));

@@ -87,3 +87,26 @@ export function datosDesdeApi(it) {
   const ok = it.status?.embeddable === true && it.status?.privacyStatus === 'public' && !vivo && dur > 0;
   return ok ? { ok: true, dur, titulo: it.snippet?.title || undefined } : { ok: false };
 }
+
+/**
+ * Portada del canal (web/p/pesca/): los videos de cada influencer y los estrenos de la semana para el banner.
+ * candidatos: [{ id, creador, publicado, fechaReal, titulo, dur }]. La fecha solo se publica si es la real.
+ * Estrenos: lo más nuevo de cada influencer subido en los últimos `diasEstreno` días (si nadie subió nada, lo más nuevo
+ * de cada uno), hasta `maxEstrenos`; `i` = segundo donde empieza el adelanto mudo (30 % del video).
+ */
+export function armarPortada(candidatos, { ahora, porCreador = 15, maxEstrenos = 5, diasEstreno = 7 } = {}) {
+  const porCreador_ = new Map();
+  for (const x of [...candidatos].sort((a, b) => b.publicado - a.publicado)) {
+    if (!porCreador_.has(x.creador)) porCreador_.set(x.creador, []);
+    const l = porCreador_.get(x.creador);
+    if (l.length < porCreador && !l.some(y => y.id === x.id)) l.push(x);
+  }
+  const creadores = [...porCreador_.entries()].map(([n, l]) => ({
+    n, videos: l.map(x => ({ v: x.id, t: x.titulo, d: x.dur, ...(x.fechaReal ? { f: x.publicado } : {}) }))
+  }));
+  const primeros = [...porCreador_.values()].map(l => l[0]);
+  const semana = primeros.filter(x => x.fechaReal && ahora - x.publicado <= diasEstreno * 86400);
+  const estrenos = (semana.length ? semana : primeros).slice(0, maxEstrenos)
+    .map(x => ({ v: x.id, i: Math.floor(x.dur * 0.3 / 10) * 10 }));
+  return { creadores, estrenos };
+}

@@ -255,6 +255,7 @@
     <button id="bAnt" type="button">▼ Canal anterior</button>
     <button id="bSig" type="button">▲ Canal siguiente</button>
     <button id="bGrilla" type="button" style="display:none">📅 Programación</button>
+    <button id="bPortada" type="button" style="display:none">🎣 Portada del canal</button>
     <button id="bLista" type="button">☰ Lista</button>
     <button id="bMas" type="button">⋯ Más</button>
     <span id="mas">
@@ -805,6 +806,7 @@
   function cerrarGrilla() { $('panelProg').className = ''; }
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   $('bGrilla').onclick = abrirGrilla;
+  $('bPortada').onclick = function () { location.href = 'pesca/'; }; // portada del canal de pesca: estrenos, el vivo en chico y los videos de cada influencer
   $('progCerrar').onclick = cerrarGrilla;
   // El canal se suma a la cartelera si la programación se pudo bajar.
   // Cada canal propio lleva su propia grilla (ch.datos); `prog` apunta a la del canal que se está viendo.
@@ -840,6 +842,7 @@
     if (ch.prog) { if (actual !== ch) { progSalto = 0; progActual = null; } prog = ch.datos; } // grilla del canal que se mira (al cambiar de canal propio no se arrastra lo salteado del otro)
     if (ch.marca) $('marcaImg').src = ch.marca; $('marca').className = (ch.prog && ch.marca) ? 'ver' : ''; // el logo del canal propio queda flotando arriba a la derecha
     $('bGrilla').style.display = ch.prog ? '' : 'none'; if (!ch.prog) cerrarGrilla();
+    $('bPortada').style.display = ch.id === 'sandytv.pesca' && !modoSolo ? '' : 'none';
     if (!(ch.yt || ch.ytVideo || ch.prog)) apagarYt();
     var enlaces = ch.enlaces.filter(function (e) { return esHttps(e.url); }).map(function (e) { return e.url; });
     actual = ch;
@@ -1173,6 +1176,9 @@
     }
     refrescar();
     if (modoSolo) reproducir(canales[0]);
+    // Otra página pidió abrir un canal (la portada de pesca: "Ver en vivo" lleva a /p/#ver=sandytv.pesca)
+    var pedido = (location.hash.match(/^#ver=([\w.-]+)$/) || [])[1];
+    if (pedido && !modoSolo && canalPorId(pedido)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} reproducir(canalPorId(pedido)); }
   }).catch(function (e) { $('lista').textContent = 'No pude cargar la cartelera: ' + e; });
 
   // El "detective" (pantalla de diagnóstico del control) se retiró del portal. det() queda vacío porque lo llaman
