@@ -913,8 +913,13 @@
   function mostrarBarra(ch, detalle) {
     $('barraNum').textContent = numeroVisible(ch) + '  ' + ch.nombre;
     $('barraDet').textContent = detalle || (ch.emisora || '');
-    var logoEsquina = ch.logoLocal || ch.logo || ''; // primero la copia guardada en la página (los de YouTube solo tienen esa)
-    $('logoImg').src = logoEsquina; $('logoImg').style.visibility = logoEsquina ? 'visible' : 'hidden';
+    // Logo de la esquina: primero la copia guardada (los de YouTube solo tienen esa); si falla, la original.
+    var colaEsquina = [], esquina = $('logoImg');
+    if (ch.logoLocal) colaEsquina.push(BASE_LOGOS + ch.logoLocal);
+    if (ch.logo) colaEsquina.push(ch.logo);
+    esquina.style.visibility = colaEsquina.length ? 'visible' : 'hidden';
+    esquina.onerror = function () { var u = colaEsquina.shift(); if (u) esquina.src = u; else esquina.style.visibility = 'hidden'; };
+    if (colaEsquina.length) esquina.onerror(); else esquina.removeAttribute('src');
     ['barra', 'logoEsq', 'controles', 'zonaAnt', 'zonaSig'].forEach(function (id) { $(id).className = $(id).className.replace(' ver', '') + ' ver'; });
     clearTimeout(timerBarra); timerBarra = setTimeout(ocultarBarra, 5000);
   }

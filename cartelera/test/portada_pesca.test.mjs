@@ -72,7 +72,8 @@ test('desde el canal de pesca hay un botón a la portada y la portada puede abri
 });
 
 test('el logo de la esquina usa la copia guardada, y "Todos los canales" de la portada muestra los de los influencers', () => {
-  assert.match(leer('web/p/index.html'), /ch\.logoLocal \|\| ch\.logo \|\| ''/);
+  // la copia guardada está en la carpeta de la cartelera (BASE_LOGOS), no al lado de la página; si falla, la original
+  assert.match(leer('web/p/index.html'), /if \(ch\.logoLocal\) colaEsquina\.push\(BASE_LOGOS \+ ch\.logoLocal\)/);
   const html = leer('web/p/pesca/index.html');
   assert.match(html, /\.creador:not\(\.abierto\) \.todos/);
   assert.match(html, /id="bSalir"/);
