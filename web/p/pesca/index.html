@@ -14,7 +14,7 @@
   grilla; esta página es para "profundizar": arriba un banner con los estrenos de la semana (rota solo, con adelanto mudo),
   al lado una pantallita con lo que está pasando ahora en el canal (sin sonido) y abajo todos los videos de cada influencer.
   Los datos salen de programacion.json (lo arma GitHub cada 6 horas: programas = grilla, portada = estrenos y videos).
-  Elegir un video pasa primero los espacios auspiciados propios y después el video de YouTube en pantalla completa.
+  Elegir un video pasa primero un espacio auspiciado propio y después el video de YouTube en pantalla completa.
   "Ver en vivo" pone el canal acá mismo, en pantalla completa y con sonido, siguiendo la grilla (no cambia de página: en el
   Philips, una página recién abierta no puede arrancar video con sonido sin un toque). Atrás (Backspace en el Philips,
   Escape en la PC) cierra el video y vuelve a la portada.
@@ -359,13 +359,15 @@
   // Abrir el video suma un paso al historial: así el botón Atrás del control lo cierra y vuelve a la portada.
   var intento = 0, tVolver = null;
   function pantallaCompleta() { try { var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} }
+  // Un solo espacio auspiciado (30 segundos) antes de cada video, sorteado
+  function unoAlAzar(lista) { return lista.length ? [lista[Math.floor(Math.random() * lista.length)]] : []; }
   function verVideo(x) {
     var mio = ++intento;
     pantallaCompleta();
     $('sala').className = 'ver';
     history.pushState({ capa: 'video' }, '');
     actualizar();
-    var coms = comerciales.slice(), n = 0, total = coms.length;
+    var coms = unoAlAzar(comerciales), n = 0, total = coms.length;
     (function siguiente() {
       if (mio !== intento) return;
       var c = coms.shift();

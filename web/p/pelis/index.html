@@ -258,7 +258,7 @@
     $('fMeta').textContent = [peli.a, duracion(peli.d), peli.g.filter(function (g) { return g !== 'otras'; }).map(nombreGenero).join(', ')].filter(Boolean).join('  ·  ');
     $('fSinopsis').textContent = peli.s || 'Sin descripción: el canal no publicó de qué se trata.';
     $('fSinopsis').className = peli.s ? '' : 'vacia';
-    $('fCanal').textContent = 'Película publicada en YouTube por ' + peli.c + (peli.f ? ' el ' + new Date(peli.f * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. Antes de empezar se pasan nuestros espacios auspiciados.';
+    $('fCanal').textContent = 'Película publicada en YouTube por ' + peli.c + (peli.f ? ' el ' + new Date(peli.f * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. Antes de empezar se pasa un espacio auspiciado.';
     var bs = $('fBotones'); bs.innerHTML = '';
     var ver = boton(v ? '▶ Seguir desde ' + reloj(v.t) : '▶ Ver película', false, function () { verPelicula(v ? v.t : 0); });
     ver.id = 'fVer'; bs.appendChild(ver);
@@ -275,7 +275,9 @@
     if (e.key === 'Escape' && history.state && history.state.capa) { e.preventDefault(); history.back(); }
   });
 
-  /* ---------- Reproducción: comerciales propios y después la película ---------- */
+  /* ---------- Reproducción: un comercial propio y después la película ---------- */
+  // Un solo espacio auspiciado (30 segundos) antes de cada video, sorteado
+  function unoAlAzar(lista) { return lista.length ? [lista[Math.floor(Math.random() * lista.length)]] : []; }
   var intento = 0, tiempo = 0, tGuardar = null, tVolver = null;
   function pantallaCompleta() { try { var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} }
   function verPelicula(desde) {
@@ -283,7 +285,7 @@
     pantallaCompleta();
     $('sala').className = 'ver';
     history.pushState({ capa: 'peli' }, '');
-    var coms = (catalogo.comerciales || []).slice(), n = 0, total = coms.length;
+    var coms = unoAlAzar(catalogo.comerciales || []), n = 0, total = coms.length;
     (function siguiente() {
       if (mio !== intento) return;
       var c = coms.shift();
