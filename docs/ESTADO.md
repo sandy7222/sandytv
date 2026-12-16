@@ -2,6 +2,10 @@
 
 **Última actualización:** 2026-12-15
 
+**SandyTV enviada a Titan OS (15/12/2026, 22:10)**
+
+El dueño tocó "Submit to QA": en My apps figura SandyTV, versión 1.0, estado **Submitted**, URL .../sandytv/p/?app. Avisan por correo; su preguntas frecuentes habla de 2 a 4 semanas. Mientras la revisan, **no romper la página publicada**: es la que van a probar. Si contestan, mirar el informe antes de responder y aprovechar para pedir acceso a DevView (uso en el televisor propio).
+
 **Logos de 6 canales (15/12/2026)**
 
 En cartelera/mis_canales.json, bloque "logos": Canal 9 Link, Latina Noticias 24/7, Bebeto TV, Telemax (México), StreamForce 360 y Trece (Paraguay), tomados de la web de cada canal. Siguen sin logo (muestran iniciales): Dance FM, Canal 13 Chiquimula, El Pituco TV, As Contenidos, Asi es mi Pueblo TV y TL Estrella; no se inventan.
