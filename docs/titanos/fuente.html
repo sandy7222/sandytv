@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Imágenes de SandyTV para Titan OS</title>
+<!--
+  Dibuja las imágenes de la tienda con el estilo de la presentación (web/p/transicion.mp4).
+  fuente.html?pieza=icono | tienda | logo | fondo
+  Se saca cada PNG con Chrome sin ventana (ver generar.sh).
+-->
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}svg{display:block;width:100vw;height:100vh}</style>
+<div id="d"></div>
+<script>
+var pieza = new URLSearchParams(location.search).get('pieza') || 'icono';
+var LETRA = "Forte, 'Segoe Script', cursive", CHICA = "Bahnschrift, 'Segoe UI', sans-serif";
+
+function destellos(cx, cy, rx, ry, n, semilla) {
+  var s = semilla, out = '';
+  function azar() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  for (var i = 0; i < n; i++) {
+    var a = azar() * Math.PI * 2, d = 0.55 + azar() * 0.55;
+    out += '<circle cx="' + (cx + Math.cos(a) * rx * d).toFixed(1) + '" cy="' + (cy + Math.sin(a) * ry * d).toFixed(1) +
+      '" r="' + (1 + azar() * 3.2).toFixed(1) + '" fill="#fff" opacity="' + (0.25 + azar() * 0.6).toFixed(2) + '"/>';
+  }
+  return out;
+}
+var defs = '<defs>' +
+  '<radialGradient id="fondo" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#1b2270"/><stop offset=".55" stop-color="#101535"/><stop offset="1" stop-color="#0A0E1A"/></radialGradient>' +
+  '<linearGradient id="arco" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE" stop-opacity="0"/><stop offset=".25" stop-color="#22D3EE"/><stop offset=".75" stop-color="#e879f9"/><stop offset="1" stop-color="#e879f9" stop-opacity=".2"/></linearGradient>' +
+  '<filter id="brillo" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feFlood flood-color="#8fb4ff" flood-opacity=".85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+  '</defs>';
+
+// El logo completo, dibujado en una caja de 1000 x 520
+function logo(conFrase) {
+  return '<path d="M120 210 C 300 30, 700 10, 880 190" fill="none" stroke="url(#arco)" stroke-width="13" stroke-linecap="round" filter="url(#brillo)"/>' +
+    '<text x="500" y="335" text-anchor="middle" font-family="' + LETRA + '" font-size="205" fill="#fff" filter="url(#brillo)" textLength="880" lengthAdjust="spacingAndGlyphs">Sandy TV</text>' +
+    (conFrase ? '<text x="500" y="425" text-anchor="middle" font-family="' + CHICA + '" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">TU ENTRETENIMIENTO AQUÍ</text>' : '');
+}
+// Ícono cuadrado: "Sandy" arriba y "TV" grande abajo, para que se lea chico
+function icono() {
+  return '<rect width="1024" height="1024" fill="url(#fondo)"/>' + destellos(512, 512, 470, 440, 90, 7) +
+    '<path d="M110 330 C 280 80, 750 70, 915 320" fill="none" stroke="url(#arco)" stroke-width="24" stroke-linecap="round" filter="url(#brillo)"/>' +
+    '<text x="512" y="545" text-anchor="middle" font-family="' + LETRA + '" font-size="330" fill="#fff" filter="url(#brillo)" textLength="850" lengthAdjust="spacingAndGlyphs">Sandy</text>' +
+    '<text x="512" y="855" text-anchor="middle" font-family="' + LETRA + '" font-size="370" fill="#22D3EE" filter="url(#brillo)">TV</text>';
+}
+var svg;
+if (pieza === 'icono') svg = '<svg viewBox="0 0 1024 1024">' + defs + icono() + '</svg>';
+else if (pieza === 'tienda') svg = '<svg viewBox="0 0 960 540">' + defs + '<rect width="960" height="540" fill="url(#fondo)"/>' + destellos(480, 270, 430, 230, 70, 11) +
+  '<g transform="translate(30,30) scale(.9)">' + logo(true) + '</g></svg>';
+else if (pieza === 'logo') svg = '<svg viewBox="40 40 920 400">' + defs + logo(true) + '</svg>';
+else svg = '<svg viewBox="0 0 1920 1080">' + defs + '<rect width="1920" height="1080" fill="url(#fondo)"/>' + destellos(1380, 540, 500, 420, 130, 23) +
+  '<g transform="translate(940,250) scale(.92)">' + logo(true) + '</g></svg>'; // la mitad izquierda queda libre: Titan OS escribe ahí
+document.getElementById('d').innerHTML = svg;
+</script>

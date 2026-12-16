@@ -1,6 +1,10 @@
 # Estado de SandyTV
 
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-15
+
+**Imágenes para la tienda de Titan OS (15/12/2026, local)**
+
+En docs/titanos/ quedaron el ícono principal, el ícono de tienda, el logo transparente, el fondo y una captura, con las medidas de app-assets-specifications. Se rehacen con bash generar.sh. No se envió nada a Titan OS: el dueño está completando el formulario "Add new app" para ver qué pide, sin enviarlo. Ojo: la captura muestra logos de terceros, y AGENTS.md sigue diciendo que no se publica en tiendas.
 
 **Portada web del Philips (13/12/2026, publicación por GitHub Pages)**
 
