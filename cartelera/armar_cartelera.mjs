@@ -73,7 +73,7 @@ await conLimite(tareas, config.prueba.concurrencia, async ({ c, i, s }) => {
 const anterior = await cartelAnterior(config);
 const version = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const { cartelera, informe } = ensamblar({
-  candidatos, logos, paises: countries, numerosPrevios: anterior?.numeros || {}, config, version
+  candidatos, logos, logosPropios: mis.logos, paises: countries, numerosPrevios: anterior?.numeros || {}, config, version
 });
 
 const decision = forzarPublicacion ? { publicar: cartelera.canales.length > 0 } : debePublicar(anterior, cartelera, config.proteccionMinimo);

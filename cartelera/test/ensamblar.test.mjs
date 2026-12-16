@@ -97,3 +97,30 @@ test('elegirLogo prefiere los que están en uso y los más grandes', () => {
   assert.equal(elegirLogo(logos, 'X'), 'mediano');
   assert.equal(elegirLogo(logos, 'Z'), null);
 });
+
+test('un logo puesto a mano en mis_canales.json reemplaza al de la lista pública', () => {
+  const { cartelera } = ensamblar({
+    candidatos: ['a.ar', 'b.ar'].map((id) => cand(id, 'argentina', [{ url: 'https://tv.example/' + id + '.m3u8', resultado: ok(720) }])),
+    logos: [{ channel: 'a.ar', url: 'https://roto.example/a.png' }, { channel: 'b.ar', url: 'https://bueno.example/b.png' }],
+    logosPropios: { 'a.ar': 'https://oficial.example/a.png' },
+    paises, numerosPrevios: {}, config, version: 'v1'
+  });
+  const logo = Object.fromEntries(cartelera.canales.map((c) => [c.id, c.logo]));
+  assert.equal(logo['a.ar'], 'https://oficial.example/a.png');
+  assert.equal(logo['b.ar'], 'https://bueno.example/b.png');
+});
+
+test('los seis logos encontrados en la web de cada canal están cargados y se pasan al armar la cartelera', async () => {
+  const { readFileSync } = await import('node:fs');
+  const mis = JSON.parse(readFileSync(new URL('../mis_canales.json', import.meta.url), 'utf8'));
+  const dominios = {
+    'Canal9Link.ar': '9link.com.ar', 'LatinaNoticias247.pe': 'latina.pe', 'BebetoTV.do': 'bebetohd.com',
+    'Telemax.mx': 'telemax.com.mx', 'StreamForce360.co': 'streamforce360.com', 'Trece.py': 'trece.com.py'
+  };
+  for (const [id, dominio] of Object.entries(dominios)) {
+    const u = new URL(mis.logos?.[id] ?? 'https://sin-logo.invalid/' + id);
+    assert.equal(u.protocol, 'https:', id);
+    assert.ok(u.hostname === dominio || u.hostname === 'www.' + dominio, `${id}: ${u.hostname}`);
+  }
+  assert.match(readFileSync(new URL('../armar_cartelera.mjs', import.meta.url), 'utf8'), /logosPropios: mis\.logos/);
+});

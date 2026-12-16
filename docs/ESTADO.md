@@ -2,7 +2,11 @@
 
 **Última actualización:** 2026-12-15
 
-**Flechas y Atrás para la app (15/12/2026, local, sin publicar)**
+**Logos de 6 canales (15/12/2026)**
+
+En cartelera/mis_canales.json, bloque "logos": Canal 9 Link, Latina Noticias 24/7, Bebeto TV, Telemax (México), StreamForce 360 y Trece (Paraguay), tomados de la web de cada canal. Siguen sin logo (muestran iniciales): Dance FM, Canal 13 Chiquimula, El Pituco TV, As Contenidos, Asi es mi Pueblo TV y TL Estrella; no se inventan.
+
+**Flechas y Atrás para la app (15/12/2026, publicado)**
 
 web/p/flechas.js, usado por los canales, Películas y la portada de pesca: las flechas mueven la selección, Atrás cierra de a un paso y en la pantalla principal pregunta "¿Querés salir de Sandy TV?". Atrás solo se maneja si la página se abre con **?app** (hay que poner .../sandytv/p/?app como URL principal en Titan OS); en el navegador del Philips no cambia nada. Probado en la PC; en el televisor como app no se puede probar sin DevView (no se sabe si Titan además retrocede el historial al apretar Atrás, ni si el iframe de YouTube se queda con las teclas).
 

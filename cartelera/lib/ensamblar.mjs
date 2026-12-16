@@ -40,7 +40,7 @@ function motivoDeDescarte(c) {
   return [...new Set(motivos)].join('; ');
 }
 
-export function ensamblar({ candidatos, logos, paises, numerosPrevios, config, version }) {
+export function ensamblar({ candidatos, logos, logosPropios = {}, paises, numerosPrevios, config, version }) {
   const descartados = [];
   const aceptados = [];
 
@@ -75,7 +75,7 @@ export function ensamblar({ candidatos, logos, paises, numerosPrevios, config, v
     paisNombre: nombrePais.get(c.pais) ?? null,
     categoria: c.grupo,
     categoriasOriginales: c.categorias,
-    logo: c.logo ?? elegirLogo(logos, c.id),
+    logo: logosPropios[c.id] ?? c.logo ?? elegirLogo(logos, c.id),
     web: c.web,
     forzado,
     enlaces

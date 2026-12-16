@@ -1,5 +1,13 @@
 {
-  "_ayuda": "agregar: canales propios (id, nombre, pais, grupo, logo, web, emisora, enlaces). forzar: ids que se incluyen aunque fallen la prueba (por geobloqueo). excluir: ids que nunca se muestran. grupo: {id: grupo} para mover un canal de grupo.",
+  "_ayuda": "agregar: canales propios (id, nombre, pais, grupo, logo, web, emisora, enlaces). forzar: ids que se incluyen aunque fallen la prueba (por geobloqueo). excluir: ids que nunca se muestran. grupo: {id: grupo} para mover un canal de grupo. logos: {id: dirección} logo tomado de la web del canal cuando el de la lista pública falta o no abre.",
+  "logos": {
+    "Canal9Link.ar": "https://www.9link.com.ar/images/LOGO-9LINK-BLANCO.png",
+    "LatinaNoticias247.pe": "https://www.latina.pe/views/assets/favicon/apple-touch-icon.png",
+    "BebetoTV.do": "https://bebetohd.com/imagen/logo.png",
+    "Telemax.mx": "https://telemax.com.mx/wp-content/uploads/2022/07/cropped-logotelemax-192x192.png",
+    "StreamForce360.co": "https://streamforce360.com/wp-content/uploads/2026/11/streamforce360.png",
+    "Trece.py": "https://www.trece.com.py/logo_trece.png"
+  },
   "agregar": [
     {
       "id": "PlusPerfil.ar",
