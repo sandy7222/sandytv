@@ -7,7 +7,7 @@
   "minMinutos": 30,
   "maxMinutos": 180,
   "videosPorCreador": 250,
-  "auspicios": [{ "id": "el-guia", "nombre": "El Guía YA", "archivo": "spots/el-guia.mp4", "dur": 30, "cada": 1 }, { "id": "el-guia-2", "nombre": "El Guía YA", "archivo": "spots/el-guia-2.mp4", "dur": 30, "cada": 1 }],
+  "auspicios": [{ "id": "el-guia", "nombre": "El Guía YA", "archivo": "spots/el-guia.mp4", "dur": 30, "cada": 1 }, { "id": "el-guia-2", "nombre": "El Guía YA", "archivo": "spots/el-guia-2.mp4", "dur": 30, "cada": 1 }, { "id": "tecniurbano", "nombre": "TecniUrbano", "archivo": "spots/tecniurbano.mp4", "dur": 34, "cada": 1 }],
   "creadores": [
     { "nombre": "History Latinoamérica", "canal": "UCVvwbez-BNlWvbxtpOx0MGQ" }
   ]

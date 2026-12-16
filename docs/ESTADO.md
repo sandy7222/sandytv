@@ -2,6 +2,10 @@
 
 **Última actualización:** 2026-12-15
 
+**Aviso nuevo: TecniUrbano (15/12/2026)**
+
+web/p/spots/tecniurbano.mp4 (33,8 s, 720p), sumado al sorteo junto a los dos de El Guía YA en canal_pesca.json, canal_historia.json y pelis.json. En películas y portada de pesca se elige al azar; en las grillas van rotando entre programas, y el nuevo aparece recién en las horas que se vayan agregando (hasta 48 h). No se pasa al cambiar de canal. El dueño preguntó por las publicidades de YouTube: las pone YouTube en su reproductor; no se tapan ni se silencian.
+
 **SandyTV enviada a Titan OS (15/12/2026, 22:10)**
 
 El dueño tocó "Submit to QA": en My apps figura SandyTV, versión 1.0, estado **Submitted**, URL .../sandytv/p/?app. Avisan por correo; su preguntas frecuentes habla de 2 a 4 semanas. Mientras la revisan, **no romper la página publicada**: es la que van a probar. Si contestan, mirar el informe antes de responder y aprovechar para pedir acceso a DevView (uso en el televisor propio).
