@@ -4,7 +4,7 @@
 
 **Imágenes para la tienda de Titan OS (15/12/2026, local)**
 
-En docs/titanos/ quedaron el ícono principal, el ícono de tienda, el logo transparente, el fondo y una captura, con las medidas de app-assets-specifications. Se rehacen con bash generar.sh. No se envió nada a Titan OS: el dueño está completando el formulario "Add new app" para ver qué pide, sin enviarlo. Ojo: la captura muestra logos de terceros, y AGENTS.md sigue diciendo que no se publica en tiendas.
+En docs/titanos/ quedaron el ícono principal, el ícono de tienda, el logo transparente, el fondo y una captura, con las medidas de app-assets-specifications. Se rehacen con bash generar.sh. El dueño completó el formulario "Add new app" (borrador id=1547 en My apps) y decidió **dejarlo guardado sin enviar** (no se tocó "Submit to QA"). Cargado: Entertainment, URL .../sandytv/p/, 1080p, Other, cookies y publicidad sí, adultos no. El portal deja llegar hasta el envío sin aprobación previa; eso no habilita DevView. Antes de enviarlo habría que ver: flechas y Atrás con el control, la pregunta "¿Querés salir?", los permisos de los canales y que AGENTS.md dice que no se publica en tiendas.
 
 **Portada web del Philips (13/12/2026, publicación por GitHub Pages)**
 
