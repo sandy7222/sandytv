@@ -94,6 +94,7 @@
   #volver { position:absolute; top:1.5rem; right:2rem; z-index:4; font-size:1.2rem; opacity:0; transition:opacity .3s; }
   #volver.ver { opacity:1; }
 </style>
+<script src="../flechas.js"></script>
 </head>
 <body>
 <div id="cab">
@@ -351,8 +352,8 @@
     if (e.key === 'Escape' && history.state && history.state.capa) { e.preventDefault(); history.back(); return; }
     if (!bActivo) return;
     var k = e.keyCode;
-    if (k === 403 || e.key === 'ArrowLeft') { e.preventDefault(); verSlide(bIdx - 1); }      // rojo (◀◀) o ← en la PC
-    else if (k === 406 || e.key === 'ArrowRight') { e.preventDefault(); verSlide(bIdx + 1); } // azul (▶▶) o → en la PC
+    if (k === 403 || (e.key === 'ArrowLeft' && document.activeElement === document.body)) { e.preventDefault(); verSlide(bIdx - 1); }      // rojo (◀◀) o ← en la PC
+    else if (k === 406 || (e.key === 'ArrowRight' && document.activeElement === document.body)) { e.preventDefault(); verSlide(bIdx + 1); } // azul (▶▶) o → en la PC
   });
 
   /* ---------- Ver un video: espacios auspiciados y después YouTube en pantalla completa ---------- */

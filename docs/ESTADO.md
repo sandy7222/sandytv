@@ -2,9 +2,13 @@
 
 **Última actualización:** 2026-12-15
 
+**Flechas y Atrás para la app (15/12/2026, local, sin publicar)**
+
+web/p/flechas.js, usado por los canales, Películas y la portada de pesca: las flechas mueven la selección, Atrás cierra de a un paso y en la pantalla principal pregunta "¿Querés salir de Sandy TV?". Atrás solo se maneja si la página se abre con **?app** (hay que poner .../sandytv/p/?app como URL principal en Titan OS); en el navegador del Philips no cambia nada. Probado en la PC; en el televisor como app no se puede probar sin DevView (no se sabe si Titan además retrocede el historial al apretar Atrás, ni si el iframe de YouTube se queda con las teclas).
+
 **Imágenes para la tienda de Titan OS (15/12/2026, local)**
 
-En docs/titanos/ quedaron el ícono principal, el ícono de tienda, el logo transparente, el fondo y una captura, con las medidas de app-assets-specifications. Se rehacen con bash generar.sh. El dueño completó el formulario "Add new app" (borrador id=1547 en My apps) y decidió **dejarlo guardado sin enviar** (no se tocó "Submit to QA"). Cargado: Entertainment, URL .../sandytv/p/, 1080p, Other, cookies y publicidad sí, adultos no. El portal deja llegar hasta el envío sin aprobación previa; eso no habilita DevView. Antes de enviarlo habría que ver: flechas y Atrás con el control, la pregunta "¿Querés salir?", los permisos de los canales y que AGENTS.md dice que no se publica en tiendas.
+En docs/titanos/ quedaron el ícono principal, el ícono de tienda, el logo transparente, el fondo y una captura, con las medidas de app-assets-specifications. Se rehacen con bash generar.sh. El dueño completó el formulario "Add new app" (borrador id=1547; sin confirmar que figure en My apps) y decidió **dejarlo guardado sin enviar** (no se tocó "Submit to QA"). Cargado: Entertainment, URL .../sandytv/p/, 1080p, Other, cookies y publicidad sí, adultos no. El portal deja llegar hasta el envío sin aprobación previa; eso no habilita DevView. Antes de enviarlo habría que ver: flechas y Atrás con el control, la pregunta "¿Querés salir?", los permisos de los canales y que AGENTS.md dice que no se publica en tiendas.
 
 **Portada web del Philips (13/12/2026, publicación por GitHub Pages)**
 
