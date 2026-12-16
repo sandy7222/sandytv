@@ -2,6 +2,10 @@
 
 **Última actualización:** 2026-12-15
 
+**▲ ▼ saltean los vivos de YouTube (15/12/2026)**
+
+Pedido del dueño: cada canal de YouTube puede traer publicidad al entrar y no dejaba zapear. Flechas, rojo/azul y los botones anterior/siguiente pasan de largo los canales con yt o ytVideo (siguienteZap en web/p/index.html); se entra a ellos por número o desde la lista. Si en la categoría o lista queda un solo canal que no es de YouTube, o ninguno, se zapea como antes. No se tocó el reproductor (candado).
+
 **Aviso nuevo: TecniUrbano (15/12/2026)**
 
 web/p/spots/tecniurbano.mp4 (33,8 s, 720p), sumado al sorteo junto a los dos de El Guía YA en canal_pesca.json, canal_historia.json y pelis.json. En películas y portada de pesca se elige al azar; en las grillas van rotando entre programas, y el nuevo aparece recién en las horas que se vayan agregando (hasta 48 h). No se pasa al cambiar de canal. El dueño preguntó por las publicidades de YouTube: las pone YouTube en su reproductor; no se tapan ni se silencian.

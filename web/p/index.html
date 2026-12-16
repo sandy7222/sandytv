@@ -889,15 +889,20 @@
       abrirEnlace(enlaces[n++], function () { if (mio === intento) { delete fallos[ch.id]; saltos = 0; mostrarBarra(ch, ''); } }, function () { if (mio === intento) siguiente(); });
     })();
   }
+  // Al zapear no se entra a los vivos de YouTube: cada carga puede traer publicidad. A esos se entra eligiéndolos.
+  function esVivoYt(ch) { return !!(ch.yt || ch.ytVideo); }
+  // El siguiente al que se puede ir: ni uno que haya fallado en este televisor ni un vivo de YouTube (salvo que no haya otros).
+  function siguienteZap(lista, desde, delta, fallados) {
+    var n = lista.length, hayOtros = lista.filter(function (c) { return !esVivoYt(c); }).length > 1; // con uno solo quedaría clavado en él
+    var k = desde < 0 ? 0 : (desde + delta + n) % n;
+    for (var t = 0; t < n && (fallados[lista[k].id] || (hayOtros && esVivoYt(lista[k]))); t++) k = (k + delta + n) % n;
+    return k;
+  }
   function cambiar(delta, auto) {
     var lista = canalesActivos(); if (!lista.length) return;
     if (lista.length < 2) { if (actual) mostrarBarra(actual, ''); return; } // un solo canal: no hay a dónde cambiar
     if (!auto) saltos = 0;
-    var i = lista.indexOf(actual);
-    // el siguiente que no haya fallado en este televisor (si todos fallaron, se prueba el que sigue igual)
-    var k = i < 0 ? 0 : (i + delta + lista.length) % lista.length;
-    for (var t = 0; t < lista.length && fallos[lista[k].id]; t++) k = (k + delta + lista.length) % lista.length;
-    reproducir(lista[k], delta);
+    reproducir(lista[siguienteZap(lista, lista.indexOf(actual), delta, fallos)], delta);
   }
   function irAlNumero(n) {
     var lista = canalesActivos();
